@@ -2,21 +2,33 @@
   <h1>Бронирование экскурсии</h1>
   <p>Выберите экскурсию и укажите контакты организатора группы.</p>
 
-  <form>
-    <fieldset>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <fieldset formGroupName="contact">
       <legend>Контакты</legend>
 
       <label for="name">Имя</label>
-      <input id="name" />
+      <input id="name" formControlName="name" />
+      @if (nameControl.invalid && nameControl.touched) {
+        <p role="alert">Введите имя (минимум 2 символа)</p>
+      }
 
       <label for="email">Электронная почта</label>
       <input
         id="email"
-        type="email" />
+        type="email"
+        formControlName="email" />
+      @if (emailControl.pending) {
+        <p role="status">Проверяем доступность почты...</p>
+      }
+      @if (emailControl.touched && emailControl.hasError('emailTaken')) {
+        <p role="alert">На этот адрес уже оформлено бронирование</p>
+      } @else if (emailControl.invalid && emailControl.touched) {
+        <p role="alert">Введите корректную электронную почту</p>
+      }
     </fieldset>
 
     <label for="tour">Экскурсия</label>
-    <select id="tour">
+    <select id="tour" formControlName="tourId">
       @if (tours$ | async; as tours) {
         <option value="">Выберите экскурсию</option>
         @for (tour of tours; track tour.id) {
@@ -28,9 +40,40 @@
         <option value="">Загрузка экскурсий…</option>
       }
     </select>
+    @if (tourControl.invalid && tourControl.touched) {
+      <p role="alert">Выберите экскурсию</p>
+    }
+    <p>
+      Нужно мест: {{ requiredSeats }}.
+      @if (selectedTour) {
+        Доступно: {{ selectedTour.seats }}.
+      }
+    </p>
+    @if (form.hasError('notEnoughSeats')) {
+      <p role="alert">На выбранной экскурсии недостаточно мест</p>
+    }
+
+    <fieldset formArrayName="guests">
+      <legend>Дополнительные участники</legend>
+
+      @for (guest of guests.controls; track guest; let i = $index) {
+        <div>
+          <label [for]="'guest-' + i">Участник {{ i + 1 }}</label>
+          <input [id]="'guest-' + i" [formControlName]="i" />
+          <button type="button" (click)="removeGuest(i)">Удалить</button>
+          @if (guest.invalid && guest.touched) {
+            <p role="alert">Введите имя участника (минимум 2 символа)</p>
+          }
+        </div>
+      }
+
+      <button type="button" (click)="addGuest()">Добавить участника</button>
+    </fieldset>
 
     <div class="actions">
-      <button type="submit" [disabled]="saving()">
+      <button
+        type="submit"
+        [disabled]="form.invalid || form.pending || saving()">
         {{ saving() ? 'Бронируем…' : 'Забронировать' }}
       </button>
     </div>
