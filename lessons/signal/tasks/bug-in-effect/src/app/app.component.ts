@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   model,
 } from '@angular/core';
@@ -39,14 +40,24 @@ export class AppComponent {
   ram = model(false);
   gpu = model(false);
 
+  extrasCount = computed(
+    () => [this.drive(), this.ram(), this.gpu()].filter(Boolean).length,
+  );
+
   constructor() {
-    /* 
-      Explain for your junior team mate why this bug occurs ...
+    /*
+      effect() отслеживает только те сигналы, которые реально прочитаны во время последнего прогона.
+      В выражении this.drive() || this.ram() || this.gpu() из-за ||, как только drive() становится true,
+      ram() и gpu() не вычисляются и выпадают из списка зависимостей эффекта
+      поэтому клики по ним перестают запускать effect()
     */
+    let previousCount = 0;
     effect(() => {
-      if (this.drive() || this.ram() || this.gpu()) {
+      const currentCount = this.extrasCount();
+      if (currentCount > previousCount) {
         alert('Price increased!');
       }
+      previousCount = currentCount;
     });
   }
 }
