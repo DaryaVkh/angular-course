@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   model,
 } from '@angular/core';
@@ -39,14 +40,18 @@ export class AppComponent {
   ram = model(false);
   gpu = model(false);
 
+  checksCount = computed(
+    () => Number(this.drive()) + Number(this.ram()) + Number(this.gpu()),
+  );
+  previousChecksCount = 0;
+
   constructor() {
-    /* 
-      Explain for your junior team mate why this bug occurs ...
-    */
     effect(() => {
-      if (this.drive() || this.ram() || this.gpu()) {
+      if (this.checksCount() > this.previousChecksCount) {
         alert('Price increased!');
       }
+
+      this.previousChecksCount = this.checksCount();
     });
   }
 }
