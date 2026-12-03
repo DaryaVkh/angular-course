@@ -2,7 +2,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   input,
+  numberAttribute,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -59,13 +61,23 @@ export default class OrderComponent {
   });
 
   productId = input('1');
+  quantity = input(1, { transform: numberAttribute });
+
   price = computed(
     () => products.find((p) => p.id === this.productId())?.price ?? 0,
   );
-  quantity = toSignal(this.form.controls.quantity.valueChanges, {
+  quantityForm = toSignal(this.form.controls.quantity.valueChanges, {
     initialValue: this.form.getRawValue().quantity,
   });
+
   totalWithoutVat = computed(() => Number(this.price()) * this.quantity());
   vat = computed(() => this.totalWithoutVat() * 0.21);
   total = computed(() => this.totalWithoutVat() + this.vat());
+
+  constructor() {
+    effect(() => {
+      const queryQuantity = this.quantity();
+      this.form.controls.quantity.setValue(queryQuantity);
+    });
+  }
 }
