@@ -39,14 +39,15 @@ export class AppComponent {
   ram = model(false);
   gpu = model(false);
 
+  private previousCount = 0;
+
   constructor() {
-    /* 
-      Explain for your junior team mate why this bug occurs ...
-    */
     effect(() => {
-      if (this.drive() || this.ram() || this.gpu()) {
+      const countChecked = [this.drive(), this.ram(), this.gpu()].filter(x => x).length;
+      if (this.previousCount < countChecked) {
         alert('Price increased!');
       }
+      this.previousCount = countChecked;
     });
   }
 }
