@@ -278,3 +278,49 @@ find dist -name "stats.json"
   что сделал бы обычный `npm install`;
 - сгенерируйте библиотеку `ng g library ui-kit` и подключите её в приложение
   через path mapping.
+
+## Решение
+
+`task-board/` содержит приложение с отдельными конфигурациями production, development и staging. Запуск staging из корня задания:
+
+```bash
+cd task-board
+npm ci
+npm run ng -- build --configuration staging
+npm run ng -- serve --configuration staging --port 4301
+```
+
+Адрес приложения — `http://localhost:4301/staging/`. В интерфейсе виден адрес API выбранного окружения. В staging-сборке HTML содержит `<base href="/staging/">`, файлы JS имеют хеши, рядом лежат карты исходников.
+
+### Инвентаризация и схематики
+
+`ng config` показал билдер `@angular/build:application`, конфигурацию по умолчанию `production` и префикс `app`. В сборке `architect.build.options.outputPath` указывает `dist/task-board`, глобальный SCSS подключён через `architect.build.options.styles`, бюджеты лежат в `architect.build.configurations.production.budgets`.
+
+```bash
+ng config 'projects.task-board.schematics.@schematics/angular:component.style' scss
+ng config 'projects.task-board.schematics.@schematics/angular:component.changeDetection' OnPush
+ng config 'projects.task-board.schematics.@schematics/angular:service.skipTests' true
+ng generate component smoke-test --dry-run
+ng generate environments
+```
+
+Сгенерировал временный `smoke-test` и проверил наличие `.scss` и `ChangeDetectionStrategy.OnPush`.
+
+### Бюджеты
+
+С лимитом `initial.maximumError: "100kb"` сборка завершилась ошибкой. Начальные файлы заняли **239,99 kB**, превышение составило **139,99 kB**. После возврата лимитов **500 kB / 1 MB** сборка прошла. Временно раздутый `app.scss` занял **27,72 kB** и вызвал предупреждение на пороге **2 kB** и ошибку на **4 kB**. Временные правила удалены.
+
+### Бандл
+
+Собрал production с `--stats-json` и сформировал treemap через `esbuild-visualizer`.
+
+- В production среди начальных файлов находятся `main` (**205,41 kB**), `polyfills` (**34,59 kB**) и пустой внешний `styles`. В `main` попали корневой компонент, компоненты доски, сервис, пайп и используемый ими код Angular. В `polyfills` лежит Zone.js.
+- По `bytesInOutput` код Angular составляет около **183 kB**, файлы приложения — **3,3 kB**. Три крупнейших модуля — Angular Core `debug_node.mjs` (**74,5 kB**), Angular Router `router2.mjs` (**65,6 kB**) и Zone.js (**34,6 kB**).
+- Development даёт **1,44 MB** вместо **239,99 kB**. Отключена оптимизация, поэтому сохраняется больше кода и исходных имён. Карты исходников доступны отдельно.
+
+### Конфигурация курса
+
+1. У `angular-injection-token` используется `@angular-devkit/build-angular:browser` на Webpack. У Task Board — `@angular/build:application` на esbuild.
+2. В workspace курса много проектов. `root` указывает на каталог конкретного задания, а отдельный Task Board расположен в корне своего workspace.
+3. Скрипт `serve:angular-injection-token` вызывает `ng serve angular-injection-token`. CLI использует это имя, чтобы выбрать проект в `angular.json` и запустить его таргет `serve`.
+4. При переходе на `@angular/build:application` нужно поменять билдер, переименовать вход `main` в `browser`, удалить Webpack-специфичные параметры (`buildOptimizer`, `vendorChunk` и `namedChunks`) и проверить ссылки `buildTarget` и ожидаемый путь артефактов. Эти изменения автоматизирует миграция `use-application-builder`.
