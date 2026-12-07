@@ -2,7 +2,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   input,
+  numberAttribute,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -23,11 +25,11 @@ import { products } from './products';
           formControlName="quantity"
           id="countries"
           class="block w-32 rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500">
-          <option value="1">1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
+          <option [ngValue]="1">1</option>
+          <option [ngValue]="2">2</option>
+          <option [ngValue]="3">3</option>
+          <option [ngValue]="4">4</option>
+          <option [ngValue]="5">5</option>
         </select>
       </form>
       <div class="flex justify-between">
@@ -59,6 +61,15 @@ export default class OrderComponent {
   });
 
   productId = input('1');
+  protected readonly savedQuantity = input(1, {
+    alias: 'quantity',
+    transform: (value: string | number | undefined) => {
+      const quantity = numberAttribute(value, 1);
+      return Number.isInteger(quantity) && quantity >= 1 && quantity <= 5
+        ? quantity
+        : 1;
+    },
+  });
   price = computed(
     () => products.find((p) => p.id === this.productId())?.price ?? 0,
   );
@@ -68,4 +79,10 @@ export default class OrderComponent {
   totalWithoutVat = computed(() => Number(this.price()) * this.quantity());
   vat = computed(() => this.totalWithoutVat() * 0.21);
   total = computed(() => this.totalWithoutVat() + this.vat());
+
+  constructor() {
+    effect(() => {
+      this.form.controls.quantity.setValue(this.savedQuantity());
+    });
+  }
 }
