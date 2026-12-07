@@ -6,31 +6,30 @@ import { Person } from './person.model';
 @Injectable()
 export class PersonService {
   private readonly fakeBackend = inject(FakeBackendService);
+  private nextId = 0;
   readonly persons = signal<Person[]>([]);
 
   loadPersons() {
-    this.persons.set(generateList());
+    this.persons.set(generateList(() => this.nextId++));
   }
 
-  deletePerson(email: string) {
+  deletePerson(id: number) {
     this.persons.set(
-      this.fakeBackend
-        .returnNewList(this.persons())
-        .filter((p) => p.email !== email),
+      this.fakeBackend.returnNewList(this.persons()).filter((p) => p.id !== id),
     );
   }
 
-  updatePerson(email: string) {
+  updatePerson(id: number) {
     this.persons.set(
       this.fakeBackend
         .returnNewList(this.persons())
-        .map((p) => (p.email === email ? { email, name: randFirstName() } : p)),
+        .map((p) => (p.id === id ? { ...p, name: randFirstName() } : p)),
     );
   }
 
   addPerson(name: string) {
     this.persons.set([
-      { email: randEmail(), name },
+      { id: this.nextId++, email: randEmail(), name },
       ...this.fakeBackend.returnNewList(this.persons()),
     ]);
   }

@@ -4,18 +4,18 @@ import { Person } from './person.model';
 @Component({
   selector: 'app-person-list',
   template: `
-    @for (person of persons(); track person.email) {
+    @for (person of persons(); track person.id) {
       <div class="flex items-center justify-between border-b">
         <h3>{{ person.name }}</h3>
         <div class="flex gap-10 py-1">
           <button
             class="rounded-md border bg-blue-500 p-2 text-white"
-            (click)="update.emit(person.email)">
+            (click)="update.emit(person.id)">
             UPDATE
           </button>
           <button
             class="rounded-md border bg-red-500 p-2 text-white"
-            (click)="delete.emit(person.email)">
+            (click)="delete.emit(person.id)">
             DELETE
           </button>
         </div>
@@ -28,6 +28,6 @@ import { Person } from './person.model';
 })
 export class PersonListComponent {
   persons = input<Person[]>();
-  delete = output<string>();
-  update = output<string>();
+  delete = output<number>();
+  update = output<number>();
 }
