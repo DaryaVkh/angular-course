@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   model,
 } from '@angular/core';
@@ -39,12 +40,16 @@ export class AppComponent {
   ram = model(false);
   gpu = model(false);
 
+  private readonly extras = computed(() => [
+    this.drive(),
+    this.ram(),
+    this.gpu(),
+  ]);
+
   constructor() {
-    /* 
-      Explain for your junior team mate why this bug occurs ...
-    */
     effect(() => {
-      if (this.drive() || this.ram() || this.gpu()) {
+      // Read every option before testing the values so none can be short-circuited.
+      if (this.extras().some(Boolean)) {
         alert('Price increased!');
       }
     });
