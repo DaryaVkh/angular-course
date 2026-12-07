@@ -1,4 +1,3 @@
-import { AsyncPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,11 +12,11 @@ import { Product } from './product.model';
   selector: 'tr[product-row]',
   template: `
     <td>{{ productInfo.name }}</td>
-    <td>{{ productInfo.priceA | currency | async }}</td>
-    <td>{{ productInfo.priceB | currency | async }}</td>
-    <td>{{ productInfo.priceC | currency | async }}</td>
+    <td>{{ productInfo.priceA | currency: symbol() }}</td>
+    <td>{{ productInfo.priceB | currency: symbol() }}</td>
+    <td>{{ productInfo.priceC | currency: symbol() }}</td>
   `,
-  imports: [AsyncPipe, CurrencyPipe],
+  imports: [CurrencyPipe],
   providers: [CurrencyService],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -29,5 +28,6 @@ export class ProductRowComponent {
     this.productInfo = product;
   }
 
-  currencyService = inject(CurrencyService);
+  private readonly currencyService = inject(CurrencyService);
+  protected readonly symbol = this.currencyService.symbol;
 }
