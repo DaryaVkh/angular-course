@@ -1,21 +1,25 @@
-import { Component, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  model,
+} from '@angular/core';
 
 import { CDFlashingDirective } from '@angular-challenges/shared/directives';
 import { TitleCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatChipsModule } from '@angular/material/chips';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatListModule } from '@angular/material/list';
+import { PersonRowsComponent } from './person-rows.component';
 
 @Component({
   selector: 'app-person-list',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
-    MatListModule,
+    PersonRowsComponent,
     MatFormFieldModule,
     MatInputModule,
-    MatChipsModule,
     CDFlashingDirective,
     TitleCasePipe,
   ],
@@ -30,40 +34,25 @@ import { MatListModule } from '@angular/material/list';
         matInput
         type="text"
         [(ngModel)]="label"
-        (keydown)="handleKey($event)" />
+        (keydown.enter)="addPerson()" />
     </mat-form-field>
 
-    <mat-list class="flex w-full">
-      @if (names()?.length === 0) {
-        <div class="empty-list-label">Empty list</div>
-      }
-      @for (name of names(); track name) {
-        <mat-list-item cd-flash class="text-orange-500">
-          <div class="flex justify-between">
-            <h3 title="Name">
-              {{ name }}
-            </h3>
-          </div>
-        </mat-list-item>
-      }
-      @if (names()?.length !== 0) {
-        <mat-divider></mat-divider>
-      }
-    </mat-list>
+    <app-person-rows [names]="names()" />
   `,
   host: {
     class: 'w-full flex flex-col items-center',
   },
 })
 export class PersonListComponent {
-  names = input<string[]>([]);
+  readonly names = model<readonly string[]>([]);
   title = input('');
 
   label = '';
 
-  handleKey(event: KeyboardEvent) {
-    if (event.key === 'Enter') {
-      this.names()?.unshift(this.label);
+  addPerson(): void {
+    const name = this.label.trim();
+    if (name) {
+      this.names.update((names) => [name, ...names]);
       this.label = '';
     }
   }
