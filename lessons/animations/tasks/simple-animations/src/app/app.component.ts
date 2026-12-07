@@ -1,8 +1,38 @@
+import {
+  animate,
+  group,
+  query,
+  stagger,
+  style,
+  transition,
+  trigger,
+} from '@angular/animations';
 import { Component } from '@angular/core';
 
 @Component({
   imports: [],
   selector: 'app-root',
+  animations: [
+    trigger('pageEnter', [
+      transition(':enter', [
+        group([
+          query('.timeline-entry', [
+            style({ opacity: 0, transform: 'translateX(-1.5rem)' }),
+            animate('400ms ease-out', style({ opacity: 1, transform: 'none' })),
+          ]),
+          query('.list-item', [
+            style({ opacity: 0, transform: 'translateY(0.75rem)' }),
+            stagger(80, [
+              animate(
+                '260ms ease-out',
+                style({ opacity: 1, transform: 'none' }),
+              ),
+            ]),
+          ]),
+        ]),
+      ]),
+    ]),
+  ],
   styles: `
     section {
       @apply flex flex-1 flex-col gap-5;
@@ -17,9 +47,9 @@ import { Component } from '@angular/core';
     }
   `,
   template: `
-    <div class="mx-20 my-40 flex gap-5">
+    <div @pageEnter class="mx-20 my-40 flex gap-5">
       <section>
-        <div>
+        <div class="timeline-entry">
           <h3>2008</h3>
           <p>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Vitae
@@ -29,7 +59,7 @@ import { Component } from '@angular/core';
           </p>
         </div>
 
-        <div>
+        <div class="timeline-entry">
           <h3>2010</h3>
           <p>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Vitae
@@ -39,7 +69,7 @@ import { Component } from '@angular/core';
           </p>
         </div>
 
-        <div>
+        <div class="timeline-entry">
           <h4>2012</h4>
           <p>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Vitae
