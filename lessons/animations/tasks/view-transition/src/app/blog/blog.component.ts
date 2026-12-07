@@ -7,6 +7,7 @@ import { ThumbnailComponent } from './thumbnail.component';
   imports: [ThumbnailComponent],
   template: `
     <div
+      style="view-transition-name: blog-header"
       class="fixed left-0  right-0 top-0 z-50 flex h-20 items-center justify-center border-b-2 bg-white text-4xl shadow-md">
       Blog List
     </div>
