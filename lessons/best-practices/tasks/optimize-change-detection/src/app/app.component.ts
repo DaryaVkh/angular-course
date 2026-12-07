@@ -1,4 +1,13 @@
-import { Component, HostListener, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  inject,
+  NgZone,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { distinctUntilChanged, fromEvent, map, startWith } from 'rxjs';
 
 @Component({
   selector: 'app-root',
@@ -30,14 +39,27 @@ import { Component, HostListener, signal } from '@angular/core';
   ],
 })
 export class AppComponent {
-  title = 'scroll-cd';
+  private readonly zone = inject(NgZone);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly displayButton = signal(false);
 
-  public displayButton = signal(false);
-
-  @HostListener('window:scroll', ['$event'])
-  onScroll() {
-    const pos = window.scrollY;
-    this.displayButton.set(pos > 50);
+  constructor() {
+    afterNextRender(() => {
+      this.zone.runOutsideAngular(() => {
+        fromEvent(window, 'scroll', { passive: true })
+          .pipe(
+            startWith(null),
+            map(() => window.scrollY > 50),
+            distinctUntilChanged(),
+            takeUntilDestroyed(this.destroyRef),
+          )
+          .subscribe((visible) => {
+            if (visible !== this.displayButton()) {
+              this.zone.run(() => this.displayButton.set(visible));
+            }
+          });
+      });
+    });
   }
 
   goToTop() {
