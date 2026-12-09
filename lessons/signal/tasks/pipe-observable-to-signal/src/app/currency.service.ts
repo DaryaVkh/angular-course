@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, map } from 'rxjs';
 
 export interface Currency {
   name: string;
@@ -17,14 +16,8 @@ export const currency: Currency[] = [
 
 @Injectable()
 export class CurrencyService {
-  private code = new BehaviorSubject('EUR');
-
-  readonly code$ = this.code.asObservable();
-  readonly symbol$ = this.code$.pipe(
-    map((code) => currency.find((c) => c.code === code)?.symbol ?? code),
-  );
-
-  public updateCode(code: string) {
-    this.code.next(code);
+  symbolOf(code: string): string {
+    const found = currency.find((c) => c.code === code);
+    return found ? found.symbol : code;
   }
 }

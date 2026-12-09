@@ -1,8 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
-  input,
+  computed, effect,
+  input, numberAttribute, untracked
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -44,7 +44,7 @@ import { products } from './products';
       </div>
       <button
         routerLink="/checkout"
-        [queryParams]="{ quantity: quantity() }"
+        [queryParams]="{ quantity: selectedQuantity() }"
         queryParamsHandling="merge"
         class="w-full rounded-full border bg-blue-500 p-2 text-white">
         Checkout
@@ -59,13 +59,32 @@ export default class OrderComponent {
   });
 
   productId = input('1');
+  quantity = input(1, {
+    transform: (value: unknown) => numberAttribute(value, 1),
+  });
   price = computed(
     () => products.find((p) => p.id === this.productId())?.price ?? 0,
   );
-  quantity = toSignal(this.form.controls.quantity.valueChanges, {
-    initialValue: this.form.getRawValue().quantity,
-  });
-  totalWithoutVat = computed(() => Number(this.price()) * this.quantity());
+  private formQuantity = toSignal(
+    this.form.controls.quantity.valueChanges,
+    {
+      initialValue: this.form.getRawValue().quantity,
+    },
+  );
+
+  protected selectedQuantity = computed(() => Number(this.formQuantity()));
+
+  totalWithoutVat = computed(() => Number(this.price()) * this.selectedQuantity());
   vat = computed(() => this.totalWithoutVat() * 0.21);
   total = computed(() => this.totalWithoutVat() + this.vat());
+
+  constructor() {
+    effect(() => {
+      const fromUrl = this.quantity();
+
+      untracked(() => {
+        this.form.controls.quantity.setValue(fromUrl);
+      });
+    });
+  }
 }
