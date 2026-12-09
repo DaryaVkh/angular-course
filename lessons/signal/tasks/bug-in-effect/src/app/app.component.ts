@@ -1,6 +1,6 @@
 import {
   ChangeDetectionStrategy,
-  Component,
+  Component, computed,
   effect,
   model,
 } from '@angular/core';
@@ -38,15 +38,22 @@ export class AppComponent {
   drive = model(false);
   ram = model(false);
   gpu = model(false);
+  protected selectedCount = computed(
+    () => [this.drive(), this.ram(), this.gpu()].filter(Boolean).length,
+  );
 
   constructor() {
-    /* 
-      Explain for your junior team mate why this bug occurs ...
+    /*
+      Мы выбираем первый чекбокс, но оператор || следующие два не проверяет, из-за этого эффект не реагирует на их изменения
+      Для решения можем использовать computed - внутри него читаем все три сигнала и считаем выбранные опции, чтобы учитывать каждый чекбокс
     */
+    let prevCount = 0;
     effect(() => {
-      if (this.drive() || this.ram() || this.gpu()) {
+      const currentCount = this.selectedCount();
+      if (currentCount > prevCount) {
         alert('Price increased!');
       }
+      prevCount = currentCount;
     });
   }
 }
