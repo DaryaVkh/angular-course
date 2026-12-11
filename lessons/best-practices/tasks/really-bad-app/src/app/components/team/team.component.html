@@ -1,0 +1,64 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">РАБОТАЕМ ВМЕСТЕ</p>
+    <h1>
+      Команда
+      <span class="accent">.</span>
+    </h1>
+    <p>За каждой хорошей задачей стоят хорошие люди.</p>
+  </div>
+  <span class="count-chip">{{ members.length }} участников</span>
+</section>
+<section class="panel quick-create">
+  <h2>Кто ещё с нами?</h2>
+  <form class="inline-form" (ngSubmit)="add()">
+    <label class="grow">
+      Имя
+      <input
+        name="name"
+        [(ngModel)]="name"
+        placeholder="Имя и фамилия"
+        required
+        maxlength="80" />
+    </label>
+    <label class="grow">
+      Роль
+      <input
+        name="role"
+        [(ngModel)]="role"
+        placeholder="Чем занимается участник"
+        required
+        maxlength="80" />
+    </label>
+    <button
+      class="button primary"
+      type="submit"
+      [disabled]="saving || !name.trim() || !role.trim()">
+      {{ saving ? 'Добавляем…' : '+ Добавить участника' }}
+    </button>
+  </form>
+</section>
+<div class="toolbar">
+  <label class="search grow">
+    <span class="sr-only">Поиск участников</span>
+    <input [(ngModel)]="query" placeholder="Найти участника…" />
+  </label>
+  <button
+    class="button"
+    type="button"
+    (click)="reverse()"
+    [disabled]="reordering || loading">
+    ↕ Обратный порядок
+  </button>
+</div>
+@if (loading) {
+  <p class="loading" role="status">Знакомимся с командой…</p>
+} @else {
+  <div class="members-grid">
+    @for (member of getMembers(); track $index) {
+      <app-member-card [member]="member" [tasks]="tasks" />
+    } @empty {
+      <p class="empty-state">Никого не нашли. Попробуйте другое имя.</p>
+    }
+  </div>
+}
