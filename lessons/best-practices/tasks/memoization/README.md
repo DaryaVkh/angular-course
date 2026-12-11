@@ -6,19 +6,6 @@
 npm run serve:performance-memoization
 ```
 
-## Документация
----
-title: 🟢 Мемоизация
-description: Задача 35 заключается в изучении того, как работает чистые pipe
-author: thomas-laforge
-contributors:
-  - webbomj
-challengeNumber: 35
-command: performance-memoization
-sidebar:
-  order: 8
----
-
 ## Информация
 
 В Angular <b> чистые каналы</b> очень эффективны, потому что значение запоминается, что означает, что если входное значение не изменяется, функция "преобразования" канала не вычисляется повторно, а выводится кэшированное значение.

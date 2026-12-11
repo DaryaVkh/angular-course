@@ -1,0 +1,51 @@
+<article class="member-card">
+  <div class="member-header">
+    <span class="avatar large" [style.background]="member.color">
+      {{ member.name.slice(0, 1) }}
+    </span>
+    <span class="pill" [class.green]="member.active">
+      {{ member.active ? 'В команде' : 'В отпуске' }}
+    </span>
+  </div>
+  <h2>{{ member.name }}</h2>
+  <p class="muted">{{ member.role }}</p>
+  <div class="workload-label">
+    <span>Нагрузка</span>
+    <strong>{{ tasks | workload: member.id }} / {{ member.capacity }} ч</strong>
+  </div>
+  <div class="progress-track">
+    <span
+      [style.width.%]="
+        ((tasks | workload: member.id) / member.capacity) * 100
+      "></span>
+  </div>
+  <button class="button full-width" type="button" (click)="editing = !editing">
+    {{ editing ? 'Закрыть' : 'Редактировать' }}
+  </button>
+  @if (editing) {
+    <div class="member-editor">
+      <label>
+        Имя
+        <input [(ngModel)]="member.name" maxlength="80" />
+      </label>
+      <label>
+        Роль
+        <input [(ngModel)]="member.role" maxlength="80" />
+      </label>
+      <label>
+        Личная заметка
+        <input [(ngModel)]="note" placeholder="Например: созвон по средам" />
+      </label>
+      <button
+        class="button primary"
+        type="button"
+        (click)="save()"
+        [disabled]="saving || !member.name.trim() || !member.role.trim()">
+        {{ saving ? 'Сохраняем…' : 'Сохранить профиль' }}
+      </button>
+    </div>
+  }
+  @if (message) {
+    <p class="feedback" role="status">{{ message }}</p>
+  }
+</article>

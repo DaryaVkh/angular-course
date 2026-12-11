@@ -1,0 +1,113 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">СМОТРИМ НА КАРТИНУ ЦЕЛИКОМ</p>
+    <h1>
+      Отчёты
+      <span class="accent">.</span>
+    </h1>
+    <p>Цифры помогают выбрать следующий шаг.</p>
+  </div>
+  <span class="count-chip">Командный срез</span>
+</section>
+@if (loading) {
+  <p class="loading" role="status">Считаем результаты…</p>
+} @else {
+  <div class="reports-top">
+    <section class="panel">
+      <p class="eyebrow">ОБЪЁМ РАБОТЫ</p>
+      <div class="big-number">
+        {{ getTotalHours() }}
+        <span>часов</span>
+      </div>
+      <p class="muted">Оценка всех задач команды</p>
+    </section>
+    <section class="panel">
+      <p class="eyebrow">ЛИЧНОЕ ПЛАНИРОВАНИЕ</p>
+      <div class="capacity-inputs">
+        <label>
+          Недель
+          <select [ngModel]="weeks()" (ngModelChange)="weeks.set($event)">
+            <option [ngValue]="1">1</option>
+            <option [ngValue]="2">2</option>
+            <option [ngValue]="4">4</option>
+            <option [ngValue]="8">8</option>
+          </select>
+        </label>
+        <span>×</span>
+        <label>
+          Часов в неделю
+          <input
+            type="number"
+            min="1"
+            max="80"
+            [ngModel]="weeklyHours()"
+            (ngModelChange)="weeklyHours.set($event || 1)" />
+        </label>
+        <span>=</span>
+        <strong>{{ plannedCapacity() }} ч</strong>
+      </div>
+    </section>
+  </div>
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>Вклад команды</h2>
+      <span class="muted">
+        {{ buildRows().length }} участников · {{ getTotalHours() }} ч
+      </span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Участник</th>
+            <th>Задач</th>
+            <th>Завершено</th>
+            <th>Оценка</th>
+            <th>Прогресс</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of buildRows(); track $index) {
+            <tr>
+              <td>
+                <strong>{{ row.name }}</strong>
+              </td>
+              <td>{{ row.total }}</td>
+              <td>{{ row.done }}</td>
+              <td>{{ row.hours }} ч</td>
+              <td>
+                <div class="table-progress">
+                  <div class="progress-track">
+                    <span [style.width.%]="row.completion"></span>
+                  </div>
+                  <span>{{ row.completion }}%</span>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>Движение проектов</h2>
+      <span class="muted">{{ buildProjects().length }} направления</span>
+    </div>
+    <div class="projects-grid">
+      @for (project of buildProjects(); track $index) {
+        <article class="project-card">
+          <span class="project-icon">↗</span>
+          <h3>{{ project.name }}</h3>
+          <p class="muted">
+            {{ project.done }} из {{ project.total }} задач завершено
+          </p>
+          <div class="progress-track">
+            <span [style.width.%]="project.progress"></span>
+          </div>
+          <strong>{{ project.progress }}%</strong>
+        </article>
+      }
+    </div>
+  </section>
+}
