@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-placeholder',
+  standalone: true,
   template: `
     I'm a placeholder component.
   `,
@@ -13,6 +14,5 @@ import { Component } from '@angular/core';
       height: 50%;
     }
   `,
-  standalone: false,
 })
 export class PlaceholderComponent {}
