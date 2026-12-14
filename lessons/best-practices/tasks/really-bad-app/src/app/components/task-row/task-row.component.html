@@ -1,30 +1,30 @@
-<article class="task-row" [class.completed]="task.status === 'done'">
+<article class="task-row" [class.completed]="task().status === 'done'">
   <div class="task-main">
     <button
       class="task-toggle"
       type="button"
-      (click)="expanded = !expanded"
-      [attr.aria-expanded]="expanded"
-      [attr.aria-label]="'Заметка к задаче: ' + task.title">
-      {{ expanded ? '−' : '+' }}
+      (click)="toggleExpanded()"
+      [attr.aria-expanded]="expanded()"
+      [attr.aria-label]="'Заметка к задаче: ' + task().title">
+      {{ expanded() ? '−' : '+' }}
     </button>
     <div class="grow">
-      <small class="task-id">БЮРО-{{ task.id }} · {{ task.project }}</small>
-      <h3>{{ task.title }}</h3>
-      <span class="muted">{{ memberName() }} · {{ task.estimate }} ч</span>
+      <small class="task-id">БЮРО-{{ task().id }} · {{ task().project }}</small>
+      <h3>{{ task().title }}</h3>
+      <span class="muted">{{ memberName() }} · {{ task().estimate }} ч</span>
     </div>
     <button
       type="button"
       class="pill priority-button"
-      [class.danger]="task.priority === 'high'"
+      [class.danger]="task().priority === 'high'"
       (click)="togglePriority()"
       title="Переключить приоритет">
-      {{ priorities[task.priority] }}
+      {{ priorities[task().priority] }}
     </button>
     <select
-      [ngModel]="task.status"
+      [ngModel]="task().status"
       (ngModelChange)="statusChanged.emit($event)"
-      [attr.aria-label]="'Статус задачи: ' + task.title">
+      [attr.aria-label]="'Статус задачи: ' + task().title">
       <option value="backlog">В планах</option>
       <option value="progress">В работе</option>
       <option value="done">Готово</option>
@@ -33,16 +33,17 @@
       type="button"
       class="icon-button"
       (click)="removed.emit()"
-      [attr.aria-label]="'Удалить задачу: ' + task.title">
+      [attr.aria-label]="'Удалить задачу: ' + task().title">
       ×
     </button>
   </div>
-  @if (expanded) {
+  @if (expanded()) {
     <div class="task-note">
       <label>
         Личная заметка к задаче
         <input
-          [(ngModel)]="note"
+          [ngModel]="note()"
+          (ngModelChange)="note.set($event)"
           placeholder="Запишите мысль, пока она не потерялась" />
       </label>
       <small>Черновик доступен, пока открыта страница.</small>

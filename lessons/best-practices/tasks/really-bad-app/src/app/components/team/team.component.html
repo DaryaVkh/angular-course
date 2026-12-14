@@ -7,7 +7,7 @@
     </h1>
     <p>За каждой хорошей задачей стоят хорошие люди.</p>
   </div>
-  <span class="count-chip">{{ members.length }} участников</span>
+  <span class="count-chip">{{ members().length }} участников</span>
 </section>
 <section class="panel quick-create">
   <h2>Кто ещё с нами?</h2>
@@ -16,7 +16,8 @@
       Имя
       <input
         name="name"
-        [(ngModel)]="name"
+        [ngModel]="name()"
+        (ngModelChange)="name.set($event)"
         placeholder="Имя и фамилия"
         required
         maxlength="80" />
@@ -25,7 +26,8 @@
       Роль
       <input
         name="role"
-        [(ngModel)]="role"
+        [ngModel]="role()"
+        (ngModelChange)="role.set($event)"
         placeholder="Чем занимается участник"
         required
         maxlength="80" />
@@ -33,30 +35,33 @@
     <button
       class="button primary"
       type="submit"
-      [disabled]="saving || !name.trim() || !role.trim()">
-      {{ saving ? 'Добавляем…' : '+ Добавить участника' }}
+      [disabled]="saving() || !name().trim() || !role().trim()">
+      {{ saving() ? 'Добавляем…' : '+ Добавить участника' }}
     </button>
   </form>
 </section>
 <div class="toolbar">
   <label class="search grow">
     <span class="sr-only">Поиск участников</span>
-    <input [(ngModel)]="query" placeholder="Найти участника…" />
+    <input
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event)"
+      placeholder="Найти участника…" />
   </label>
   <button
     class="button"
     type="button"
     (click)="reverse()"
-    [disabled]="reordering || loading">
+    [disabled]="reordering() || loading()">
     ↕ Обратный порядок
   </button>
 </div>
-@if (loading) {
+@if (loading()) {
   <p class="loading" role="status">Знакомимся с командой…</p>
 } @else {
   <div class="members-grid">
-    @for (member of getMembers(); track $index) {
-      <app-member-card [member]="member" [tasks]="tasks" />
+    @for (member of filteredMembers(); track member.id) {
+      <app-member-card [member]="member" [tasks]="tasks()" />
     } @empty {
       <p class="empty-state">Никого не нашли. Попробуйте другое имя.</p>
     }
