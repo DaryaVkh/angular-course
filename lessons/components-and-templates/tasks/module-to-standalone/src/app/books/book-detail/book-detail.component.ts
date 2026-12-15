@@ -6,13 +6,15 @@ import {
   input,
   numberAttribute,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { CardComponent } from '../../shared/ui/card/card.component';
 import { BooksService } from '../books.service';
 
 @Component({
   selector: 'app-book-detail',
-  standalone: false,
   templateUrl: './book-detail.component.html',
   styleUrl: './book-detail.component.scss',
+  imports: [CardComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BookDetailComponent {
