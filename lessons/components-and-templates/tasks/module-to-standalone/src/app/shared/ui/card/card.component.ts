@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-card',
@@ -7,6 +7,7 @@ import { Component, input } from '@angular/core';
   host: {
     class: 'block rounded-md border border-gray-300 p-4 shadow-sm',
   },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CardComponent {
   readonly title = input.required<string>();

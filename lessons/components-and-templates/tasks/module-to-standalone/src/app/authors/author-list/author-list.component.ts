@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { HighlightDirective } from '../../shared/directives/highlight.directive';
 import { TruncatePipe } from '../../shared/pipes/truncate.pipe';
 import { CardComponent } from '../../shared/ui/card/card.component';
@@ -9,6 +9,7 @@ import { Author } from '../author.model';
   templateUrl: './author-list.component.html',
   styleUrl: './author-list.component.scss',
   imports: [CardComponent, HighlightDirective, TruncatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthorListComponent {
   protected readonly authors: Author[] = [
@@ -28,8 +29,4 @@ export class AuthorListComponent {
       bio: 'Братья-соавторы, классики советской научной фантастики: «Трудно быть богом», «Понедельник начинается в субботу».',
     },
   ];
-
-  protected trackById(_: number, author: Author): number {
-    return author.id;
-  }
 }

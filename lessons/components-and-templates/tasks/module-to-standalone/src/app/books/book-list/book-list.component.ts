@@ -1,4 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HighlightDirective } from '../../shared/directives/highlight.directive';
@@ -17,6 +23,7 @@ import { BooksService } from '../books.service';
     FormsModule,
     TruncatePipe,
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class BookListComponent {
   private readonly booksService = inject(BooksService);

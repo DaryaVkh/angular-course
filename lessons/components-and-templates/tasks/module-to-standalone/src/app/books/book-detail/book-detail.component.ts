@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -14,6 +15,7 @@ import { BooksService } from '../books.service';
   templateUrl: './book-detail.component.html',
   styleUrl: './book-detail.component.scss',
   imports: [CardComponent, RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BookDetailComponent {
   private readonly booksService = inject(BooksService);
