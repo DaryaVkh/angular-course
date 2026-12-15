@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
-  Component, HostListener,
+  Component,
+  HostListener,
   inject,
   OnDestroy,
   OnInit,
@@ -14,8 +15,10 @@ import { EventLogService } from './event-log.service';
   imports: [],
   template: `
     <ng-content select="[card-title]"></ng-content>
-    <ng-content select="[card-message]"><div>Default message</div></ng-content>
-    <button (click)="updatePinStatus()">{{ pinned() ? '📌' : 'O' }}</button>
+    <ng-content select="[card-message]"></ng-content>
+    <button (click)="updatePinStatus()">
+      {{ pinned() ? '✕' : '📌' }}
+    </button>
 
     <button (click)="closed.emit()">Закрыть</button>
   `,
