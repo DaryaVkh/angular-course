@@ -1,0 +1,68 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">УДОБНО ИМЕННО ВАМ</p>
+    <h1>
+      Настройки
+      <span class="accent">.</span>
+    </h1>
+    <p>Маленькие детали вашего рабочего пространства.</p>
+  </div>
+</section>
+@if (loading) {
+  <p class="loading" role="status">Загружаем настройки…</p>
+} @else {
+  <div [class.compact-settings]="compact">
+    <div class="settings-columns">
+      <form class="panel settings-form" [formGroup]="form" (ngSubmit)="save()">
+        <h2>Рабочее пространство</h2>
+        <p class="muted">Как будем называть команду и вас?</p>
+        <label>
+          Название команды
+          <input formControlName="teamName" maxlength="80" />
+        </label>
+        <label>
+          Ваше имя
+          <input
+            id="display-name"
+            formControlName="displayName"
+            maxlength="80" />
+        </label>
+        <label>
+          Рабочих часов в неделю
+          <input type="number" formControlName="weeklyHours" min="1" max="80" />
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" formControlName="digest" />
+          Получать недельную сводку
+        </label>
+        @if (form.invalid && form.touched) {
+          <p class="form-error" role="alert">
+            Укажите название, имя и от 1 до 80 рабочих часов.
+          </p>
+        }
+        <div class="form-actions">
+          <button class="button primary" type="submit" [disabled]="saving">
+            {{ saving ? 'Сохраняем…' : 'Сохранить изменения' }}
+          </button>
+          <button class="button" type="button" (click)="focusName()">
+            Изменить имя
+          </button>
+        </div>
+        @if (message) {
+          <p class="feedback" role="status">{{ message }}</p>
+        }
+      </form>
+      <aside class="panel settings-preview">
+        <p class="eyebrow">ПРЕДПРОСМОТР</p>
+        <span class="preview-symbol">б.</span>
+        <h2>{{ previewName() }}</h2>
+        <p class="muted">Пространство, в котором хочется работать.</p>
+        <div class="preview-capacity">
+          <strong>{{ monthlyHours() }} ч</strong>
+          <span>ваш ориентир на четыре недели</span>
+        </div>
+        <p class="muted">Изменения сохраняются в текущей сессии.</p>
+      </aside>
+    </div>
+  </div>
+}

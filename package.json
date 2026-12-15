@@ -13,6 +13,7 @@
     "serve:angular-view-transition": "ng serve angular-view-transition",
     "serve:performance-default-vs-onpush": "ng serve performance-default-vs-onpush",
     "serve:angular-lazy-load-component": "ng serve angular-lazy-load-component",
+    "serve:angular-really-bad-app": "npm run start --workspace really-bad-app --",
     "serve:performance-memoization": "ng serve performance-memoization",
     "serve:performance-ngfor-optimization": "ng serve performance-ngfor-optimization",
     "serve:performance-optimize-change-detection": "ng serve performance-optimize-change-detection",
@@ -44,6 +45,9 @@
     "serve:angular-module-to-standalone": "ng serve angular-module-to-standalone"
   },
   "private": true,
+  "workspaces": [
+    "lessons/best-practices/tasks/really-bad-app"
+  ],
   "dependencies": {
     "@actions/core": "^1.10.1",
     "@actions/github": "^6.0.0",
