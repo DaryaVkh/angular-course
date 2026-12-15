@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UserService } from './user.service';
+import { untracked } from '@angular/core';
 
 @Component({
   imports: [FormsModule],
@@ -38,7 +39,10 @@ export class ActionsComponent {
 
   constructor() {
     effect(() => {
-      this.userService.log(this.action() ?? 'No action selected');
+      const currentAction = this.action();
+      if (currentAction !== undefined && this.actions.includes(currentAction)) {
+        untracked(() => this.userService.log(currentAction));
+      }
     });
   }
 }
