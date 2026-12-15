@@ -1,15 +1,8 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-  inject,
-} from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Member } from '../../models';
-import { MockServerService } from '../../services/mock-server.service';
-import { TaskDraftService } from '../../services/task-draft.service';
+import { TaskDraftService } from '../../task-draft.service';
+import { Member } from '../../../models';
+import { TasksService } from '../../tasks.service';
 
 @Component({
   selector: 'app-task-create',
@@ -28,7 +21,7 @@ import { TaskDraftService } from '../../services/task-draft.service';
       <label>
         Исполнитель
         <select name="memberId" [(ngModel)]="draft.memberId">
-          @for (member of members; track $index) {
+          @for (member of members(); track member.id) {
             <option [ngValue]="member.id">{{ member.name }}</option>
           }
         </select>
@@ -36,7 +29,7 @@ import { TaskDraftService } from '../../services/task-draft.service';
       <button
         class="button primary"
         type="submit"
-        [disabled]="saving || !draft.title.trim() || !members.length">
+        [disabled]="saving || !draft.title.trim() || !members().length">
         {{ saving ? 'Добавляем…' : '+ Добавить' }}
       </button>
     </form>
@@ -44,21 +37,23 @@ import { TaskDraftService } from '../../services/task-draft.service';
       <p class="feedback" role="status">{{ message }}</p>
     }
   `,
-  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class TaskCreateComponent {
-  @Input({ required: true }) members: Member[] = [];
-  @Output() created = new EventEmitter<void>();
+  members = input.required<Member[]>();
+  created = output();
+
   draft = inject(TaskDraftService);
-  server = inject(MockServerService);
+  tasksService = inject(TasksService);
+
   saving = false;
   message = '';
 
   create(): void {
-    if (!this.draft.title.trim() || this.saving || !this.members.length) return;
+    if (!this.draft.title.trim() || this.saving || !this.members().length)
+      return;
     this.saving = true;
-    this.server
-      .addTask(this.draft.title.trim(), this.draft.memberId)
+    this.tasksService
+      .add(this.draft.title.trim(), this.draft.memberId)
       .subscribe(() => {
         this.draft.title = '';
         this.saving = false;

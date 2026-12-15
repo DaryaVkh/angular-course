@@ -1,24 +1,24 @@
 import { DatePipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  inject,
-} from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { interval } from 'rxjs';
-import { Activity, Member, STATUS_LABELS, Task } from '../../models';
+import { Activity, Member } from '../../models';
+import { STATUS_LABELS, Task } from '../../tasks/tasks.model';
 import { MockServerService } from '../../services/mock-server.service';
-import { TaskCreateComponent } from '../task-create/task-create.component';
+import { ActivitiesService } from '../../activities/activities.service';
+import { TasksService } from '../../tasks/tasks.service';
+import { TaskCreateComponent } from '../../tasks/components/task-create/task-create.component';
 
 @Component({
   selector: 'app-dashboard',
   imports: [DatePipe, RouterLink, TaskCreateComponent],
   templateUrl: './dashboard.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class DashboardComponent implements OnInit {
   server = inject(MockServerService);
+  activities = inject(ActivitiesService);
+  tasksService = inject(TasksService);
+
   tasks: Task[] = [];
   members: Member[] = [];
   activity: Activity[] = [];
@@ -27,12 +27,14 @@ export class DashboardComponent implements OnInit {
   loading = true;
 
   ngOnInit(): void {
-    this.server.getTasks().subscribe((tasks) => {
+    this.tasksService.list().subscribe((tasks) => {
       this.tasks = tasks;
       this.loading = false;
     });
+
     this.server.getMembers().subscribe((members) => (this.members = members));
-    this.server
+
+    this.activities
       .getActivity()
       .subscribe((activity) => (this.activity = activity));
     interval(1000).subscribe(() => (this.now = new Date()));

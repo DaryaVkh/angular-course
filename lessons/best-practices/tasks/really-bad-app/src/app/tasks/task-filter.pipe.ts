@@ -1,7 +1,7 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { Task } from '../models';
+import { Task } from './tasks.model';
 
-@Pipe({ name: 'taskFilter', pure: false })
+@Pipe({ name: 'taskFilter' })
 export class TaskFilterPipe implements PipeTransform {
   transform(tasks: Task[], query: string, status: string): Task[] {
     return tasks.filter(

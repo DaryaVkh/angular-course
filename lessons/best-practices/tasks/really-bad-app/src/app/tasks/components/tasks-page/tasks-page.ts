@@ -1,0 +1,55 @@
+import { Component, computed, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MockServerService } from '../../../services/mock-server.service';
+import { TaskFilterPipe } from '../../task-filter.pipe';
+import { Task, TaskStatus } from '../../tasks.model';
+import { TasksService } from '../../tasks.service';
+import { TaskCreateComponent } from '../task-create/task-create.component';
+import { TaskRowComponent } from '../task-row/task-row.component';
+import { AsyncPipe } from '@angular/common';
+import { toSignal } from '@angular/core/rxjs-interop';
+
+@Component({
+  selector: 'app-tasks-page',
+  imports: [
+    FormsModule,
+    TaskFilterPipe,
+    TaskCreateComponent,
+    TaskRowComponent,
+    AsyncPipe,
+  ],
+  templateUrl: './tasks-page.html',
+})
+export class TasksPage {
+  server = inject(MockServerService);
+  tasksService = inject(TasksService);
+
+  tasks$ = this.tasksService.list();
+
+  members = toSignal(this.server.getMembers(), { initialValue: [] });
+  memberNames = computed(
+    () => new Map(this.members().map((member) => [member.id, member.name])),
+  );
+
+  query = '';
+  status = 'all';
+  busy = false;
+  message = '';
+
+  changeStatus(task: Task, status: TaskStatus): void {
+    this.tasksService
+      .setTaskStatus(task.id, status)
+      .subscribe(() => (this.message = 'Статус обновлён'));
+  }
+
+  remove(task: Task): void {
+    this.tasksService
+      .deleteTask(task.id)
+      .subscribe(() => (this.message = 'Задача удалена'));
+  }
+
+  reverse(): void {
+    this.busy = true;
+    this.tasksService.reverseTasks().subscribe(() => (this.busy = false));
+  }
+}

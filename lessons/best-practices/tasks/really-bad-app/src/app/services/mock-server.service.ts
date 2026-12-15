@@ -1,39 +1,21 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, defer, delay, map, timer } from 'rxjs';
-import {
-  MOCK_ACTIVITY,
-  MOCK_MEMBERS,
-  MOCK_NOTICES,
-  MOCK_PREFERENCES,
-  MOCK_TASKS,
-} from '../mocks';
-import {
-  Activity,
-  Member,
-  Notice,
-  Preferences,
-  Task,
-  TaskStatus,
-} from '../models';
+import { inject, Injectable } from '@angular/core';
+import { BehaviorSubject, defer, delay, map, Observable, timer } from 'rxjs';
+import { MOCK_MEMBERS, MOCK_NOTICES, MOCK_PREFERENCES } from '../mocks';
+import { Member, Notice, Preferences } from '../models';
+import { ActivitiesService } from '../activities/activities.service';
 
 @Injectable({ providedIn: 'root' })
 export class MockServerService {
-  tasks$ = new BehaviorSubject<Task[]>(structuredClone(MOCK_TASKS));
+  activities = inject(ActivitiesService);
+
   members$ = new BehaviorSubject<Member[]>(structuredClone(MOCK_MEMBERS));
   notices$ = new BehaviorSubject<Notice[]>(structuredClone(MOCK_NOTICES));
   preferences$ = new BehaviorSubject<Preferences>(
     structuredClone(MOCK_PREFERENCES),
   );
-  activity$ = new BehaviorSubject<Activity[]>(structuredClone(MOCK_ACTIVITY));
 
-  private nextTaskId = 113;
   private nextMemberId = 6;
   private nextNoticeId = 6;
-  private nextActivityId = 4;
-
-  getTasks(): Observable<Task[]> {
-    return this.tasks$.pipe(delay(500));
-  }
 
   getMembers(): Observable<Member[]> {
     return this.members$.pipe(delay(650));
@@ -45,58 +27,6 @@ export class MockServerService {
 
   getPreferences(): Observable<Preferences> {
     return this.preferences$.pipe(delay(350));
-  }
-
-  getActivity(): Observable<Activity[]> {
-    return this.activity$.pipe(delay(550));
-  }
-
-  addTask(title: string, memberId: number): Observable<Task> {
-    return this.respond(() => {
-      const task: Task = {
-        id: this.nextTaskId++,
-        title,
-        memberId,
-        project: 'Команда',
-        status: 'backlog',
-        priority: 'normal',
-        estimate: 4,
-      };
-      this.tasks$.value.unshift(task);
-      this.tasks$.next(this.tasks$.value);
-      this.record(`Добавлена задача «${title}»`);
-      return task;
-    });
-  }
-
-  setTaskStatus(id: number, status: TaskStatus): Observable<void> {
-    return this.respond(() => {
-      const task = this.tasks$.value.find((item) => item.id === id);
-      if (task) {
-        task.status = status;
-        this.tasks$.next(this.tasks$.value);
-        this.record(`Изменён статус задачи «${task.title}»`);
-      }
-    });
-  }
-
-  deleteTask(id: number): Observable<void> {
-    return this.respond(() => {
-      const tasks = this.tasks$.value;
-      const index = tasks.findIndex((task) => task.id === id);
-      if (index >= 0) {
-        const [task] = tasks.splice(index, 1);
-        this.tasks$.next(tasks);
-        this.record(`Удалена задача «${task.title}»`);
-      }
-    });
-  }
-
-  reverseTasks(): Observable<void> {
-    return this.respond(() => {
-      this.tasks$.value.reverse();
-      this.tasks$.next(this.tasks$.value);
-    });
   }
 
   addMember(name: string, role: string): Observable<Member> {
@@ -111,7 +41,7 @@ export class MockServerService {
       };
       this.members$.value.unshift(member);
       this.members$.next(this.members$.value);
-      this.record(`${name} теперь в команде`);
+      this.activities.record(`${name} теперь в команде`);
       return member;
     });
   }
@@ -123,7 +53,7 @@ export class MockServerService {
       );
       if (index >= 0) this.members$.value[index] = member;
       this.members$.next(this.members$.value);
-      this.record(`Обновлён профиль: ${member.name}`);
+      this.activities.record(`Обновлён профиль: ${member.name}`);
     });
   }
 
@@ -166,21 +96,12 @@ export class MockServerService {
   savePreferences(preferences: Preferences): Observable<Preferences> {
     return this.respond(() => {
       this.preferences$.next(preferences);
-      this.record('Настройки рабочего пространства сохранены');
+      this.activities.record('Настройки рабочего пространства сохранены');
       return preferences;
     });
   }
 
   private respond<T>(operation: () => T): Observable<T> {
     return defer(() => timer(600).pipe(map(() => operation())));
-  }
-
-  private record(message: string): void {
-    this.activity$.value.unshift({
-      id: this.nextActivityId++,
-      message,
-      createdAt: new Date().toISOString(),
-    });
-    this.activity$.next(this.activity$.value);
   }
 }

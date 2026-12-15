@@ -1,23 +1,17 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  Input,
-  inject,
-} from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Member, Task } from '../../models';
-import { WorkloadPipe } from '../../pipes/workload.pipe';
+import { Member } from '../../models';
 import { MockServerService } from '../../services/mock-server.service';
 
 @Component({
   selector: 'app-member-card',
-  imports: [FormsModule, WorkloadPipe],
+  imports: [FormsModule],
   templateUrl: './member-card.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class MemberCardComponent {
-  @Input({ required: true }) member!: Member;
-  @Input() tasks: Task[] = [];
+  member = input.required<Member>();
+  workload = input.required<number>();
+
   server = inject(MockServerService);
   editing = false;
   note = '';
@@ -25,10 +19,10 @@ export class MemberCardComponent {
   message = '';
 
   save(): void {
-    if (!this.member.name.trim() || !this.member.role.trim() || this.saving)
+    if (!this.member().name.trim() || !this.member().role.trim() || this.saving)
       return;
     this.saving = true;
-    this.server.saveMember(this.member).subscribe(() => {
+    this.server.saveMember(this.member()).subscribe(() => {
       this.saving = false;
       this.editing = false;
       this.message = 'Профиль сохранён';

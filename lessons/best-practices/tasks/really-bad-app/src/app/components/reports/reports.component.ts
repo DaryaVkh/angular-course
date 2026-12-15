@@ -1,23 +1,19 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  effect,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, effect, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Member, Task } from '../../models';
+import { Member } from '../../models';
+import { Task } from '../../tasks/tasks.model';
 import { MockServerService } from '../../services/mock-server.service';
+import { TasksService } from '../../tasks/tasks.service';
 
 @Component({
   selector: 'app-reports',
   imports: [FormsModule],
   templateUrl: './reports.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class ReportsComponent implements OnInit {
   server = inject(MockServerService);
+  taskService = inject(TasksService);
+
   tasks: Task[] = [];
   members: Member[] = [];
   weeks = signal(4);
@@ -30,7 +26,7 @@ export class ReportsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.server.getTasks().subscribe((tasks) => {
+    this.taskService.list().subscribe((tasks) => {
       this.tasks = tasks;
       this.loading = false;
     });

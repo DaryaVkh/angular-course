@@ -19,7 +19,7 @@
         [(ngModel)]="name"
         placeholder="Имя и фамилия"
         required
-        maxlength="80" />
+        maxlength="80"/>
     </label>
     <label class="grow">
       Роль
@@ -28,7 +28,7 @@
         [(ngModel)]="role"
         placeholder="Чем занимается участник"
         required
-        maxlength="80" />
+        maxlength="80"/>
     </label>
     <button
       class="button primary"
@@ -41,7 +41,7 @@
 <div class="toolbar">
   <label class="search grow">
     <span class="sr-only">Поиск участников</span>
-    <input [(ngModel)]="query" placeholder="Найти участника…" />
+    <input [(ngModel)]="query" placeholder="Найти участника…"/>
   </label>
   <button
     class="button"
@@ -51,14 +51,15 @@
     ↕ Обратный порядок
   </button>
 </div>
-@if (loading) {
-  <p class="loading" role="status">Знакомимся с командой…</p>
-} @else {
+
+@if (tasks()) {
   <div class="members-grid">
     @for (member of getMembers(); track $index) {
-      <app-member-card [member]="member" [tasks]="tasks" />
+      <app-member-card [member]="member" [workload]="workLoads()?.get(member.id) ?? 0"/>
     } @empty {
       <p class="empty-state">Никого не нашли. Попробуйте другое имя.</p>
     }
   </div>
+} @else {
+  <p class="loading" role="status">Знакомимся с командой…</p>
 }

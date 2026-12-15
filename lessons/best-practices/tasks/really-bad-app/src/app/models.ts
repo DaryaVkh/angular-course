@@ -1,16 +1,3 @@
-export type TaskStatus = 'backlog' | 'progress' | 'done';
-export type Priority = 'high' | 'normal' | 'low';
-
-export interface Task {
-  id: number;
-  title: string;
-  project: string;
-  memberId: number;
-  status: TaskStatus;
-  priority: Priority;
-  estimate: number;
-}
-
 export interface Member {
   id: number;
   name: string;
@@ -40,15 +27,3 @@ export interface Activity {
   message: string;
   createdAt: string;
 }
-
-export const STATUS_LABELS: Record<TaskStatus, string> = {
-  backlog: 'В планах',
-  progress: 'В работе',
-  done: 'Готово',
-};
-
-export const PRIORITY_LABELS: Record<Priority, string> = {
-  high: 'Высокий',
-  normal: 'Обычный',
-  low: 'Низкий',
-};

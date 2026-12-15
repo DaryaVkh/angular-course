@@ -1,24 +1,32 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  inject,
-} from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Member, Task } from '../../models';
+import { Member } from '../../models';
 import { MockServerService } from '../../services/mock-server.service';
+import { TasksService } from '../../tasks/tasks.service';
 import { MemberCardComponent } from '../member-card/member-card.component';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-team',
   imports: [FormsModule, MemberCardComponent],
   templateUrl: './team.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class TeamComponent implements OnInit {
   server = inject(MockServerService);
+  tasksService = inject(TasksService);
+
+  tasks = toSignal(this.tasksService.list());
+  workLoads = computed(() =>
+    this.tasks()
+      ?.filter((t) => t.status !== 'done')
+      .reduce((map, item) => {
+        const member = item.memberId;
+        const memberEstimate = map.get(member) ?? 0;
+        return map.set(member, memberEstimate + item.estimate);
+      }, new Map()),
+  );
+
   members: Member[] = [];
-  tasks: Task[] = [];
   name = '';
   role = '';
   query = '';
@@ -31,7 +39,6 @@ export class TeamComponent implements OnInit {
       this.members = members;
       this.loading = false;
     });
-    this.server.getTasks().subscribe((tasks) => (this.tasks = tasks));
   }
 
   getMembers(): Member[] {
