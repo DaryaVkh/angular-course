@@ -1,9 +1,10 @@
 import { Component, effect, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Member } from '../../models';
 import { Task } from '../../tasks/tasks.model';
 import { MockServerService } from '../../services/mock-server.service';
 import { TasksService } from '../../tasks/tasks.service';
+import { MembersService } from '../../members/members.service';
+import { Member } from '../../members/model';
 
 @Component({
   selector: 'app-reports',
@@ -13,6 +14,7 @@ import { TasksService } from '../../tasks/tasks.service';
 export class ReportsComponent implements OnInit {
   server = inject(MockServerService);
   taskService = inject(TasksService);
+  memberService = inject(MembersService);
 
   tasks: Task[] = [];
   members: Member[] = [];
@@ -30,7 +32,7 @@ export class ReportsComponent implements OnInit {
       this.tasks = tasks;
       this.loading = false;
     });
-    this.server.getMembers().subscribe((members) => (this.members = members));
+    this.memberService.list().subscribe((members) => (this.members = members));
     this.server
       .getPreferences()
       .subscribe((preferences) =>

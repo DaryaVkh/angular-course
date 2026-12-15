@@ -2,9 +2,10 @@ import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { interval } from 'rxjs';
-import { Activity, Member } from '../../models';
+import { Activity } from '../../models';
+import { Member } from '../../members/model';
+import { MembersService } from '../../members/members.service';
 import { STATUS_LABELS, Task } from '../../tasks/tasks.model';
-import { MockServerService } from '../../services/mock-server.service';
 import { ActivitiesService } from '../../activities/activities.service';
 import { TasksService } from '../../tasks/tasks.service';
 import { TaskCreateComponent } from '../../tasks/components/task-create/task-create.component';
@@ -15,8 +16,8 @@ import { TaskCreateComponent } from '../../tasks/components/task-create/task-cre
   templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent implements OnInit {
-  server = inject(MockServerService);
-  activities = inject(ActivitiesService);
+  membersService = inject(MembersService);
+  activitiesService = inject(ActivitiesService);
   tasksService = inject(TasksService);
 
   tasks: Task[] = [];
@@ -32,9 +33,9 @@ export class DashboardComponent implements OnInit {
       this.loading = false;
     });
 
-    this.server.getMembers().subscribe((members) => (this.members = members));
+    this.membersService.list().subscribe((members) => (this.members = members));
 
-    this.activities
+    this.activitiesService
       .getActivity()
       .subscribe((activity) => (this.activity = activity));
     interval(1000).subscribe(() => (this.now = new Date()));

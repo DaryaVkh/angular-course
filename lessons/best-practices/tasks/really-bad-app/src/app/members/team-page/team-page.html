@@ -1,3 +1,5 @@
+@let membersList = members();
+
 <section class="page-heading">
   <div>
     <p class="eyebrow">РАБОТАЕМ ВМЕСТЕ</p>
@@ -7,7 +9,7 @@
     </h1>
     <p>За каждой хорошей задачей стоят хорошие люди.</p>
   </div>
-  <span class="count-chip">{{ members.length }} участников</span>
+  <span class="count-chip">{{ membersList?.length }} участников</span>
 </section>
 <section class="panel quick-create">
   <h2>Кто ещё с нами?</h2>
@@ -47,14 +49,14 @@
     class="button"
     type="button"
     (click)="reverse()"
-    [disabled]="reordering || loading">
+    [disabled]="reordering || loading()">
     ↕ Обратный порядок
   </button>
 </div>
 
-@if (tasks()) {
+@if (tasks() && membersList) {
   <div class="members-grid">
-    @for (member of getMembers(); track $index) {
+    @for (member of membersList | memberFilter: query; track member.id) {
       <app-member-card [member]="member" [workload]="workLoads()?.get(member.id) ?? 0"/>
     } @empty {
       <p class="empty-state">Никого не нашли. Попробуйте другое имя.</p>

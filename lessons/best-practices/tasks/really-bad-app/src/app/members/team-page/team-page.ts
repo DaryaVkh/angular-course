@@ -1,19 +1,21 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Member } from '../../models';
+import { MembersService } from '../members.service';
 import { MockServerService } from '../../services/mock-server.service';
 import { TasksService } from '../../tasks/tasks.service';
 import { MemberCardComponent } from '../member-card/member-card.component';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { MemberFilterPipe } from '../member-filter.pipe';
 
 @Component({
-  selector: 'app-team',
-  imports: [FormsModule, MemberCardComponent],
-  templateUrl: './team.component.html',
+  selector: 'app-team-page',
+  imports: [FormsModule, MemberCardComponent, MemberFilterPipe],
+  templateUrl: './team-page.html',
 })
-export class TeamComponent implements OnInit {
+export class TeamPage {
   server = inject(MockServerService);
   tasksService = inject(TasksService);
+  membersService = inject(MembersService);
 
   tasks = toSignal(this.tasksService.list());
   workLoads = computed(() =>
@@ -26,41 +28,29 @@ export class TeamComponent implements OnInit {
       }, new Map()),
   );
 
-  members: Member[] = [];
+  members = toSignal(this.membersService.list());
+
   name = '';
   role = '';
   query = '';
-  loading = true;
+  loading = computed(() => !this.members());
   saving = false;
   reordering = false;
-
-  ngOnInit(): void {
-    this.server.getMembers().subscribe((members) => {
-      this.members = members;
-      this.loading = false;
-    });
-  }
-
-  getMembers(): Member[] {
-    return this.members.filter((member) =>
-      `${member.name} ${member.role}`
-        .toLowerCase()
-        .includes(this.query.trim().toLowerCase()),
-    );
-  }
 
   add(): void {
     if (!this.name.trim() || !this.role.trim() || this.saving) return;
     this.saving = true;
-    this.server.addMember(this.name.trim(), this.role.trim()).subscribe(() => {
-      this.name = '';
-      this.role = '';
-      this.saving = false;
-    });
+    this.membersService
+      .add(this.name.trim(), this.role.trim())
+      .subscribe(() => {
+        this.name = '';
+        this.role = '';
+        this.saving = false;
+      });
   }
 
   reverse(): void {
     this.reordering = true;
-    this.server.reverseMembers().subscribe(() => (this.reordering = false));
+    this.membersService.reverse().subscribe(() => (this.reordering = false));
   }
 }

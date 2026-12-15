@@ -1,7 +1,8 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, linkedSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Member } from '../../models';
 import { MockServerService } from '../../services/mock-server.service';
+import { MembersService } from '../members.service';
+import { Member } from '../model';
 
 @Component({
   selector: 'app-member-card',
@@ -9,20 +10,28 @@ import { MockServerService } from '../../services/mock-server.service';
   templateUrl: './member-card.component.html',
 })
 export class MemberCardComponent {
+  memberService = inject(MembersService);
+  server = inject(MockServerService);
+
   member = input.required<Member>();
   workload = input.required<number>();
 
-  server = inject(MockServerService);
+  memberDraft = linkedSignal(() => ({ ...this.member() }));
+
   editing = false;
   note = '';
   saving = false;
   message = '';
 
   save(): void {
-    if (!this.member().name.trim() || !this.member().role.trim() || this.saving)
+    if (
+      !this.memberDraft().name.trim() ||
+      !this.memberDraft().role.trim() ||
+      this.saving
+    )
       return;
     this.saving = true;
-    this.server.saveMember(this.member()).subscribe(() => {
+    this.memberService.edit(this.memberDraft()).subscribe(() => {
       this.saving = false;
       this.editing = false;
       this.message = 'Профиль сохранён';

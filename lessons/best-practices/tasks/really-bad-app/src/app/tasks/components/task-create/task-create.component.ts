@@ -1,7 +1,7 @@
 import { Component, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TaskDraftService } from '../../task-draft.service';
-import { Member } from '../../../models';
+import { Member } from '../../../members/model';
 import { TasksService } from '../../tasks.service';
 
 @Component({

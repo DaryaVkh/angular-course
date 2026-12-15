@@ -8,6 +8,7 @@ import { TaskCreateComponent } from '../task-create/task-create.component';
 import { TaskRowComponent } from '../task-row/task-row.component';
 import { AsyncPipe } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { MembersService } from '../../../members/members.service';
 
 @Component({
   selector: 'app-tasks-page',
@@ -23,10 +24,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 export class TasksPage {
   server = inject(MockServerService);
   tasksService = inject(TasksService);
+  membersService = inject(MembersService);
 
   tasks$ = this.tasksService.list();
 
-  members = toSignal(this.server.getMembers(), { initialValue: [] });
+  members = toSignal(this.membersService.list(), { initialValue: [] });
   memberNames = computed(
     () => new Map(this.members().map((member) => [member.id, member.name])),
   );
