@@ -2,7 +2,7 @@
   [list]="cities()"
   (addOne)="addCity()"
 >
-  <img card-img ngSrc="assets/img/city.png" width="200" height="200" alt="Студент" priority />
+  <img card-img ngSrc="assets/img/city.png" width="200" height="200" alt="Город" priority/>
 
   <ng-template let-item>
     <app-list-item [name]="getName(item)" (delete)="deleteOne(item.id)"></app-list-item>
