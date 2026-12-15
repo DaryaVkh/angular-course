@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
-import { NotificationsComponent } from './components/notifications/notifications.component';
+import { NotificationsComponent } from './notices/notifications/notifications.component';
 import { ReportsComponent } from './components/reports/reports.component';
 import { SettingsComponent } from './components/settings/settings.component';
 import { TeamPage } from './members/team-page/team-page';

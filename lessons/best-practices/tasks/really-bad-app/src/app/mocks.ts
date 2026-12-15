@@ -1,42 +1,4 @@
-import { Activity, Notice, Preferences } from './models';
-
-export const MOCK_NOTICES: Notice[] = [
-  {
-    id: 1,
-    message: 'Аня добавила прототип личного кабинета',
-    category: 'task',
-    read: false,
-    createdAt: '2026-12-09T08:45:00Z',
-  },
-  {
-    id: 2,
-    message: 'Марк взял в работу фильтры каталога',
-    category: 'task',
-    read: false,
-    createdAt: '2026-12-09T08:30:00Z',
-  },
-  {
-    id: 3,
-    message: 'Лена присоединилась к проекту «Команда»',
-    category: 'team',
-    read: false,
-    createdAt: '2026-12-09T08:00:00Z',
-  },
-  {
-    id: 4,
-    message: 'Недельный отчёт готов к просмотру',
-    category: 'system',
-    read: true,
-    createdAt: '2026-12-08T15:00:00Z',
-  },
-  {
-    id: 5,
-    message: 'Илья завершил тексты уведомлений',
-    category: 'task',
-    read: true,
-    createdAt: '2026-12-08T12:15:00Z',
-  },
-];
+import { Activity, Preferences } from './models';
 
 export const MOCK_PREFERENCES: Preferences = {
   teamName: 'Студия хороших идей',

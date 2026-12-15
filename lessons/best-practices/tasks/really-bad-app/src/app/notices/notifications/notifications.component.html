@@ -1,3 +1,5 @@
+@let notices = notices$ | async;
+
 <section class="page-heading">
   <div>
     <p class="eyebrow">ОСТАЁМСЯ НА СВЯЗИ</p>
@@ -19,17 +21,17 @@
   <div class="panel-heading">
     <h2>
       Входящие
-      <span class="pill violet">{{ getUnreadCount() }}</span>
+      <span class="pill violet">{{ notices ?? [] | unreadCount }}</span>
     </h2>
     <label class="checkbox-label">
-      <input type="checkbox" [(ngModel)]="onlyUnread" />
+      <input type="checkbox" [(ngModel)]="onlyUnread"/>
       Только непрочитанные
     </label>
   </div>
-  @if (loading) {
+  @if (!notices) {
     <p class="loading" role="status">Проверяем входящие…</p>
   } @else {
-    @for (notice of getVisibleNotices(); track $index) {
+    @for (notice of notices | visibleNotices : onlyUnread; track notice.id) {
       <article class="notice-row" [class.unread]="!notice.read">
         <span class="notice-icon">
           {{

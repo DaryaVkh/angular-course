@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   inject,
   OnInit,
@@ -12,15 +11,17 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import { MockServerService } from './services/mock-server.service';
+import { NoticesService } from './notices/notices.service';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class AppComponent implements OnInit {
   server = inject(MockServerService);
+  noticesService = inject(NoticesService)
+
   router = inject(Router);
   teamName = '';
   displayName = '';
@@ -40,7 +41,7 @@ export class AppComponent implements OnInit {
       this.teamName = preferences.teamName;
       this.displayName = preferences.displayName;
     });
-    this.server.getNotices().subscribe((notices) => {
+    this.noticesService.getNotices().subscribe((notices) => {
       this.unreadCount = notices.filter((notice) => !notice.read).length;
     });
     this.router.events.subscribe((event) => {

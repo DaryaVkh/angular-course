@@ -1,11 +1,3 @@
-export interface Notice {
-  id: number;
-  message: string;
-  category: 'task' | 'team' | 'system';
-  read: boolean;
-  createdAt: string;
-}
-
 export interface Preferences {
   teamName: string;
   displayName: string;
