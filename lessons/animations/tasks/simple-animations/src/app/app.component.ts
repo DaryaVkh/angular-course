@@ -1,8 +1,34 @@
+import {
+  animate,
+  query,
+  stagger,
+  style,
+  transition,
+  trigger,
+} from '@angular/animations';
 import { Component } from '@angular/core';
 
 @Component({
   imports: [],
   selector: 'app-root',
+  animations: [
+    trigger('fadeIn', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'translateX(-40px)' }),
+        animate('500ms ease-out', style({ opacity: 1, transform: 'translateX(0)' })),
+      ]),
+    ]),
+    trigger('staggerList', [
+      transition(':enter', [
+        query('.list-item', [
+          style({ opacity: 0, transform: 'translateX(40px)' }),
+          stagger(100, [
+            animate('400ms ease-out', style({ opacity: 1, transform: 'translateX(0)' })),
+          ]),
+        ]),
+      ]),
+    ]),
+  ],
   styles: `
     section {
       @apply flex flex-1 flex-col gap-5;
@@ -19,7 +45,7 @@ import { Component } from '@angular/core';
   template: `
     <div class="mx-20 my-40 flex gap-5">
       <section>
-        <div>
+        <div @fadeIn>
           <h3>2008</h3>
           <p>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Vitae
@@ -29,7 +55,7 @@ import { Component } from '@angular/core';
           </p>
         </div>
 
-        <div>
+        <div @fadeIn>
           <h3>2010</h3>
           <p>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Vitae
@@ -39,7 +65,7 @@ import { Component } from '@angular/core';
           </p>
         </div>
 
-        <div>
+        <div @fadeIn>
           <h4>2012</h4>
           <p>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Vitae
@@ -50,7 +76,7 @@ import { Component } from '@angular/core';
         </div>
       </section>
 
-      <section>
+      <section @staggerList>
         <div class="list-item">
           <span>Name:</span>
           <span>Samuel</span>
