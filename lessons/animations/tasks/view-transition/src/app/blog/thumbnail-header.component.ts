@@ -11,13 +11,27 @@ import { Component, input } from '@angular/core';
         alt=""
         class="rounded-full border border-black p-0.5"
         width="50"
-        height="50" />
+        height="50"
+        [style.view-transition-name]="'avatar-' + postId()" />
       <div class="flex flex-col justify-center gap-0.5">
-        <span class="text-md font-bold uppercase">Thomas Laforge</span>
-        <span class="text-sm">{{ date() }}</span>
+        <span
+          class="text-md font-bold uppercase"
+          [style.view-transition-name]="'author-' + postId()">
+          Thomas Laforge
+        </span>
+        <span
+          class="text-sm"
+          [style.view-transition-name]="'date-' + postId()">
+          {{ date() }}
+        </span>
       </div>
     </div>
-    <img ngSrc="assets/angular.webp" alt="" width="50" height="50" />
+    <img
+      ngSrc="assets/angular.webp"
+      alt=""
+      width="50"
+      height="50"
+      [style.view-transition-name]="'logo-' + postId()" />
   `,
   host: {
     class: 'flex w-full px-4 py-5 gap-4 justify-between',
@@ -25,4 +39,5 @@ import { Component, input } from '@angular/core';
 })
 export class ThumbnailHeaderComponent {
   date = input.required<string>();
+  postId = input.required<string>();
 }
