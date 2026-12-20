@@ -2,48 +2,94 @@
   <h1>Бронирование экскурсии</h1>
   <p>Выберите экскурсию и укажите контакты организатора группы.</p>
 
-  <form>
-    <fieldset>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <fieldset formGroupName="contact" [disabled]="saving()">
       <legend>Контакты</legend>
 
       <label for="name">Имя</label>
-      <input id="name" />
+      <input id="name" formControlName="name" />
+      @if (contact.controls.name.touched && contact.controls.name.invalid) {
+        <small>Введите имя из двух или более символов.</small>
+      }
 
       <label for="email">Электронная почта</label>
       <input
+        #emailInput
         id="email"
-        type="email" />
+        type="email"
+        formControlName="email"
+        (keydown.enter)="$event.preventDefault(); emailInput.blur()" />
+      @if (contact.controls.email.pending) {
+        <small role="status">Проверяем адрес…</small>
+      } @else if (
+        contact.controls.email.touched && contact.controls.email.invalid
+      ) {
+        @if (contact.controls.email.hasError('emailTaken')) {
+          <small>На этот адрес уже оформлена бронь.</small>
+        } @else {
+          <small>Введите действительный адрес электронной почты.</small>
+        }
+      }
     </fieldset>
 
-    <label for="tour">Экскурсия</label>
-    <select id="tour">
-      @if (tours$ | async; as tours) {
-        <option value="">Выберите экскурсию</option>
-        @for (tour of tours; track tour.id) {
-          <option [value]="tour.id" [disabled]="tour.seats === 0">
-            {{ tour.title }} (мест: {{ tour.seats }})
-          </option>
+    <fieldset [disabled]="saving()">
+      <legend>Экскурсия и участники</legend>
+      <label for="tour">Экскурсия</label>
+      <select id="tour" formControlName="tourId">
+        @if (tours(); as availableTours) {
+          <option value="">Выберите экскурсию</option>
+          @for (tour of availableTours; track tour.id) {
+            <option [value]="tour.id" [disabled]="tour.seats === 0">
+              {{ tour.title }} (мест: {{ tour.seats }})
+            </option>
+          }
+        } @else {
+          <option value="">Загрузка экскурсий…</option>
         }
-      } @else {
-        <option value="">Загрузка экскурсий…</option>
+      </select>
+      @if (selectedTour; as tour) {
+        <small>
+          Нужно мест: {{ seatsNeeded }}. Доступно: {{ tour.seats }}.
+        </small>
+      } @else if (form.controls.tourId.touched) {
+        <small>Выберите экскурсию.</small>
       }
-    </select>
+      @if (form.hasError('insufficientSeats')) {
+        <small role="alert">На выбранной экскурсии недостаточно мест.</small>
+      }
+
+      <div formArrayName="guests">
+        @for (guest of guests.controls; track guest; let index = $index) {
+          <div>
+            <label [for]="'guest-' + index">Участник {{ index + 1 }}</label>
+            <input [id]="'guest-' + index" [formControlName]="index" />
+            @if (guest.touched && guest.invalid) {
+              <small>Введите имя из двух или более символов.</small>
+            }
+            <button type="button" (click)="removeGuest(index)">
+              Удалить участника {{ index + 1 }}
+            </button>
+          </div>
+        }
+      </div>
+      <button type="button" (click)="addGuest()">Добавить участника</button>
+    </fieldset>
 
     <div class="actions">
-      <button type="submit" [disabled]="saving()">
+      <button type="submit" [disabled]="!form.valid || saving()">
         {{ saving() ? 'Бронируем…' : 'Забронировать' }}
       </button>
     </div>
   </form>
 
-  @if (receipt) {
+  @if (receipt(); as booking) {
     <p role="status">
-      Бронь {{ receipt.reference }}. {{ receipt.tourTitle }}, мест:
-      {{ receipt.seats }}.
+      Бронь {{ booking.reference }}. {{ booking.tourTitle }}, мест:
+      {{ booking.seats }}.
     </p>
   }
 
-  @if (errorMessage) {
-    <p role="alert">{{ errorMessage }}</p>
+  @if (errorMessage(); as message) {
+    <p role="alert">{{ message }}</p>
   }
 </main>
