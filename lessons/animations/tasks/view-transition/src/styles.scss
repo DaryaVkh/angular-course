@@ -1,3 +1,37 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.blog-header {
+  view-transition-name: blog-header;
+}
+
+::view-transition-group(blog-header) {
+  z-index: 1;
+}
+
+::view-transition-old(blog-header) {
+  animation: slide-out 0.3s ease both;
+}
+
+::view-transition-new(blog-header) {
+  animation: slide-in 0.3s ease both;
+}
+
+@keyframes slide-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
