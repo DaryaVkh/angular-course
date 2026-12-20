@@ -4,13 +4,25 @@
       d="M31.77 11.857H19.74L15.99.5l-3.782 11.357H0l9.885 6.903-3.692 11.21 9.736-7.05 9.796 6.962-3.722-11.18 9.766-6.845z" />
   </symbol>
 </svg>
-<div class="rating">
-  @for (item of [].constructor(5); track item) {
-    <svg
-      class="star"
-      [class.star-active]="isStarActive($index, value)"
-      (click)="setRating($index)">
-      <use xlink:href="#star"></use>
-    </svg>
+<div
+  #ratingGroup
+  class="rating"
+  role="group"
+  aria-label="Rating"
+  (focusout)="leaveRating($event, ratingGroup)">
+  @for (rating of ratings; track rating) {
+    <button
+      type="button"
+      [disabled]="disabled"
+      [attr.aria-label]="rating + (rating === 1 ? ' star' : ' stars')"
+      [attr.aria-pressed]="value === rating"
+      (click)="setRating(rating)">
+      <svg
+        class="star"
+        [class.star-active]="value !== null && rating <= value"
+        aria-hidden="true">
+        <use href="#star"></use>
+      </svg>
+    </button>
   }
 </div>
