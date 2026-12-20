@@ -40,13 +40,16 @@ export class AppComponent {
   gpu = model(false);
 
   constructor() {
-    /* 
-      Explain for your junior team mate why this bug occurs ...
-    */
+    let previous = 0;
+
     effect(() => {
-      if (this.drive() || this.ram() || this.gpu()) {
+      const current = Number(this.drive()) + Number(this.ram()) + Number(this.gpu()) + Number(this.gpu());
+
+      if (current > previous) {
         alert('Price increased!');
       }
+
+      previous = current;
     });
   }
 }
