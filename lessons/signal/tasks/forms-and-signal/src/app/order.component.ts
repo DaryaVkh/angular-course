@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   input,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -59,6 +60,11 @@ export default class OrderComponent {
   });
 
   productId = input('1');
+  urlQuantity = input(1, {
+    alias: 'quantity',
+    transform: (value: string | undefined) => Number(value) || 1,
+  });
+
   price = computed(
     () => products.find((p) => p.id === this.productId())?.price ?? 0,
   );
@@ -68,4 +74,10 @@ export default class OrderComponent {
   totalWithoutVat = computed(() => Number(this.price()) * this.quantity());
   vat = computed(() => this.totalWithoutVat() * 0.21);
   total = computed(() => this.totalWithoutVat() + this.vat());
+
+  constructor() {
+    effect(() => {
+      this.form.controls.quantity.setValue(this.urlQuantity());
+    });
+  }
 }
