@@ -1,35 +1,48 @@
-import { NgOptimizedImage } from '@angular/common';
+import { Location, NgOptimizedImage } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { ThumbnailHeaderComponent } from '../blog/thumbnail-header.component';
+import { Router } from '@angular/router';
 import { fakeTextChapters, posts } from '../data';
 import { PostHeaderComponent } from './post-header.component';
 
 @Component({
   selector: 'post',
-  imports: [
-    ThumbnailHeaderComponent,
-    NgOptimizedImage,
-    PostHeaderComponent,
-    RouterLink,
-  ],
+  imports: [NgOptimizedImage, PostHeaderComponent],
   template: `
     <div class="relative w-full max-w-[800px]">
       <button
-        routerLink="/"
+        type="button"
+        (click)="goBack()"
         class="absolute left-2 top-2 z-20 rounded-md border bg-white p-2">
         Back
       </button>
-      <img [ngSrc]="post().image" alt="" width="960" height="540" />
-      <h2 class="p-7 text-center text-5xl">{{ post().title }}</h2>
-      <post-header [date]="post().date" class="mb-20" />
-      @for (chapter of fakeTextChapter; track $index) {
-        <p class="mt-6 px-3">{{ chapter }}</p>
+      @if (post(); as article) {
+        <img
+          [ngSrc]="article.image"
+          [style.view-transition-name]="'post-image-' + article.id"
+          alt=""
+          width="960"
+          height="540"
+          priority />
+        <h2
+          class="p-7 text-center text-5xl"
+          [style.view-transition-name]="'post-title-' + article.id">
+          {{ article.title }}
+        </h2>
+        <post-header
+          [date]="article.date"
+          [postId]="article.id"
+          class="mb-20" />
+        @for (chapter of fakeTextChapter; track $index) {
+          <p class="mt-6 px-3">{{ chapter }}</p>
+        }
+      } @else {
+        <p class="p-20">Post not found.</p>
       }
     </div>
   `,
@@ -39,8 +52,20 @@ import { PostHeaderComponent } from './post-header.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class PostComponent {
-  id = input.required<string>();
-  post = computed(() => posts.filter((p) => p.id === this.id())[0]);
+  private readonly location = inject(Location);
+  private readonly router = inject(Router);
+  readonly id = input.required<string>();
+  protected readonly post = computed(() =>
+    posts.find(({ id }) => id === this.id()),
+  );
+  protected readonly fakeTextChapter = fakeTextChapters;
 
-  fakeTextChapter = fakeTextChapters;
+  protected goBack(): void {
+    const state = this.location.getState() as { fromBlog?: boolean } | null;
+    if (state?.fromBlog) {
+      this.location.back();
+    } else {
+      void this.router.navigateByUrl('/');
+    }
+  }
 }
