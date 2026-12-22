@@ -6,21 +6,6 @@
 npm run serve:angular-lazy-load-component
 ```
 
-## Документация
----
-title: 🟢 Ленивая загрузка компонента
-description: Испытание 52 посвящено изучению ленивой загрузки компонентов в Angular.
-author: lance-finney
-contributors:
-  - LMFinney
-  - stillst
-challengeNumber: 52
-command: angular-lazy-load-component
-sidebar:
-  order: 21
-  badge: Новое
----
-
 ## Информация
 
 В Angular уже давно существует механизм для ленивой загрузки модулей на основе маршрутов, но ленивая загрузка отдельных компонентов была намного сложнее. Это испытание посвящено изучению того, как лениво загружать компоненты при помощи новой фичи, которая появилась в Angular 17.

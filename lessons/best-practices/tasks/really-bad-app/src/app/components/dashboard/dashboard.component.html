@@ -1,0 +1,75 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">НАША РАБОЧАЯ НЕДЕЛЯ</p>
+    <h1>
+      Всё под рукой
+      <span class="accent">.</span>
+    </h1>
+    <p>Планы, люди и маленькие победы вашей команды.</p>
+  </div>
+  <span class="date-chip">{{ now | date: 'dd.MM.yyyy · HH:mm:ss' }}</span>
+</section>
+@if (loading) {
+  <p class="loading" role="status">Собираем рабочее пространство…</p>
+} @else {
+  <div class="stats-grid">
+    @for (stat of getStats(); track $index) {
+      <article class="stat-card">
+        <span class="stat-mark" [class]="'stat-mark ' + stat.tone">↗</span>
+        <p>{{ stat.label }}</p>
+        <strong>{{ stat.value }}</strong>
+        <small>{{ stat.caption }}</small>
+      </article>
+    }
+  </div>
+  <section class="panel quick-create">
+    <div class="panel-heading">
+      <div>
+        <h2>Сначала — запишем</h2>
+        <p>Освободите голову для чего-нибудь интересного.</p>
+      </div>
+      <span class="pill violet">Быстрая задача</span>
+    </div>
+    <app-task-create [members]="members" />
+  </section>
+  <div class="dashboard-grid">
+    <section class="panel">
+      <div class="panel-heading">
+        <h2>В фокусе</h2>
+        <a routerLink="/tasks">Все задачи ↗</a>
+      </div>
+      @for (task of getPriorityTasks(); track $index) {
+        <a routerLink="/tasks" class="focus-row">
+          <span
+            class="task-bullet"
+            [class.important]="task.priority === 'high'"></span>
+          <div class="grow">
+            <strong>{{ task.title }}</strong>
+            <small>{{ task.project }} · {{ memberName(task.memberId) }}</small>
+          </div>
+          <span class="pill" [class.amber]="task.status === 'progress'">
+            {{ statuses[task.status] }}
+          </span>
+        </a>
+      }
+    </section>
+    <section class="panel">
+      <div class="panel-heading">
+        <h2>Жизнь команды</h2>
+        <span class="live-label">
+          <span class="status-dot"></span>
+          Сейчас
+        </span>
+      </div>
+      @for (event of activity.slice(0, 5); track $index) {
+        <div class="activity-row">
+          <span class="activity-dot"></span>
+          <div>
+            <p>{{ event.message }}</p>
+            <small>{{ event.createdAt | date: 'dd.MM · HH:mm' }}</small>
+          </div>
+        </div>
+      }
+    </section>
+  </div>
+}
