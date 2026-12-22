@@ -1,11 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
-  Input,
-  Output,
+  DestroyRef,
   inject,
+  input,
+  output,
+  signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Member } from '../../models';
 import { MockServerService } from '../../services/mock-server.service';
@@ -28,7 +30,7 @@ import { TaskDraftService } from '../../services/task-draft.service';
       <label>
         Исполнитель
         <select name="memberId" [(ngModel)]="draft.memberId">
-          @for (member of members; track $index) {
+          @for (member of members(); track member.id) {
             <option [ngValue]="member.id">{{ member.name }}</option>
           }
         </select>
@@ -36,33 +38,37 @@ import { TaskDraftService } from '../../services/task-draft.service';
       <button
         class="button primary"
         type="submit"
-        [disabled]="saving || !draft.title.trim() || !members.length">
-        {{ saving ? 'Добавляем…' : '+ Добавить' }}
+        [disabled]="saving() || !draft.title().trim() || !members().length">
+        {{ saving() ? 'Добавляем…' : '+ Добавить' }}
       </button>
     </form>
-    @if (message) {
-      <p class="feedback" role="status">{{ message }}</p>
+    @if (message()) {
+      <p class="feedback" role="status">{{ message() }}</p>
     }
   `,
-  changeDetection: ChangeDetectionStrategy.Default,
+  providers: [TaskDraftService],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaskCreateComponent {
-  @Input({ required: true }) members: Member[] = [];
-  @Output() created = new EventEmitter<void>();
-  draft = inject(TaskDraftService);
-  server = inject(MockServerService);
-  saving = false;
-  message = '';
+  readonly members = input.required<Member[]>();
+  readonly created = output<void>();
+  protected readonly draft = inject(TaskDraftService);
+  private readonly server = inject(MockServerService);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly saving = signal(false);
+  protected readonly message = signal('');
 
   create(): void {
-    if (!this.draft.title.trim() || this.saving || !this.members.length) return;
-    this.saving = true;
+    if (!this.draft.title().trim() || this.saving() || !this.members().length)
+      return;
+    this.saving.set(true);
     this.server
-      .addTask(this.draft.title.trim(), this.draft.memberId)
+      .addTask(this.draft.title().trim(), this.draft.memberId())
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-        this.draft.title = '';
-        this.saving = false;
-        this.message = 'Задача добавлена';
+        this.draft.title.set('');
+        this.saving.set(false);
+        this.message.set('Задача добавлена');
         this.created.emit();
       });
   }

@@ -1,58 +1,44 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  OnInit,
-  effect,
+  computed,
   inject,
+  linkedSignal,
   signal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Member, Task } from '../../models';
 import { MockServerService } from '../../services/mock-server.service';
 
 @Component({
   selector: 'app-reports',
   imports: [FormsModule],
   templateUrl: './reports.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ReportsComponent implements OnInit {
-  server = inject(MockServerService);
-  tasks: Task[] = [];
-  members: Member[] = [];
-  weeks = signal(4);
-  weeklyHours = signal(32);
-  plannedCapacity = signal(128);
-  loading = true;
+export class ReportsComponent {
+  private readonly server = inject(MockServerService);
+  protected readonly tasks = toSignal(this.server.getTasks(), {
+    initialValue: null,
+  });
+  protected readonly members = toSignal(this.server.getMembers(), {
+    initialValue: null,
+  });
+  protected readonly preferences = toSignal(this.server.getPreferences(), {
+    initialValue: null,
+  });
+  protected readonly weeks = signal(4);
+  protected readonly weeklyHours = linkedSignal(
+    () => this.preferences()?.weeklyHours ?? 32,
+  );
+  protected readonly plannedCapacity = computed(
+    () => this.weeks() * this.weeklyHours(),
+  );
 
-  constructor() {
-    effect(() => this.plannedCapacity.set(this.weeks() * this.weeklyHours()));
-  }
-
-  ngOnInit(): void {
-    this.server.getTasks().subscribe((tasks) => {
-      this.tasks = tasks;
-      this.loading = false;
-    });
-    this.server.getMembers().subscribe((members) => (this.members = members));
-    this.server
-      .getPreferences()
-      .subscribe((preferences) =>
-        this.weeklyHours.set(preferences.weeklyHours),
-      );
-  }
-
-  buildRows(): {
-    id: number;
-    name: string;
-    done: number;
-    total: number;
-    hours: number;
-    completion: number;
-  }[] {
-    return this.members
+  protected readonly rows = computed(() =>
+    (this.members() ?? [])
       .map((member) => {
-        const tasks = this.tasks
+        const tasks = (this.tasks() ?? [])
           .filter((task) => task.memberId === member.id)
           .sort((a, b) => b.estimate - a.estimate);
         const done = tasks.filter((task) => task.status === 'done').length;
@@ -67,28 +53,27 @@ export class ReportsComponent implements OnInit {
             : 0,
         };
       })
-      .sort((a, b) => b.hours - a.hours);
-  }
+      .sort((a, b) => b.hours - a.hours),
+  );
 
-  getTotalHours(): number {
-    return this.buildRows().reduce((total, row) => total + row.hours, 0);
-  }
+  protected readonly totalHours = computed(() =>
+    this.rows().reduce((total, row) => total + row.hours, 0),
+  );
 
-  buildProjects(): {
-    name: string;
-    total: number;
-    done: number;
-    progress: number;
-  }[] {
-    return [...new Set(this.tasks.map((task) => task.project))].map((name) => {
-      const tasks = this.tasks.filter((task) => task.project === name);
-      const done = tasks.filter((task) => task.status === 'done').length;
-      return {
-        name,
-        total: tasks.length,
-        done,
-        progress: Math.round((done / tasks.length) * 100),
-      };
-    });
-  }
+  protected readonly projects = computed(() =>
+    [...new Set((this.tasks() ?? []).map((task) => task.project))].map(
+      (name) => {
+        const tasks = (this.tasks() ?? []).filter(
+          (task) => task.project === name,
+        );
+        const done = tasks.filter((task) => task.status === 'done').length;
+        return {
+          name,
+          total: tasks.length,
+          done,
+          progress: Math.round((done / tasks.length) * 100),
+        };
+      },
+    ),
+  );
 }

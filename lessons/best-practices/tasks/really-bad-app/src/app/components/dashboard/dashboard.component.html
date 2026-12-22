@@ -7,13 +7,13 @@
     </h1>
     <p>Планы, люди и маленькие победы вашей команды.</p>
   </div>
-  <span class="date-chip">{{ now | date: 'dd.MM.yyyy · HH:mm:ss' }}</span>
+  <span class="date-chip">{{ now() | date: 'dd.MM.yyyy · HH:mm:ss' }}</span>
 </section>
-@if (loading) {
+@if (tasks() === null) {
   <p class="loading" role="status">Собираем рабочее пространство…</p>
 } @else {
   <div class="stats-grid">
-    @for (stat of getStats(); track $index) {
+    @for (stat of stats(); track stat.label) {
       <article class="stat-card">
         <span class="stat-mark" [class]="'stat-mark ' + stat.tone">↗</span>
         <p>{{ stat.label }}</p>
@@ -30,7 +30,7 @@
       </div>
       <span class="pill violet">Быстрая задача</span>
     </div>
-    <app-task-create [members]="members" />
+    <app-task-create [members]="members()" />
   </section>
   <div class="dashboard-grid">
     <section class="panel">
@@ -38,7 +38,7 @@
         <h2>В фокусе</h2>
         <a routerLink="/tasks">Все задачи ↗</a>
       </div>
-      @for (task of getPriorityTasks(); track $index) {
+      @for (task of priorityTasks(); track task.id) {
         <a routerLink="/tasks" class="focus-row">
           <span
             class="task-bullet"
@@ -61,7 +61,7 @@
           Сейчас
         </span>
       </div>
-      @for (event of activity.slice(0, 5); track $index) {
+      @for (event of recentActivity(); track event.id) {
         <div class="activity-row">
           <span class="activity-dot"></span>
           <div>

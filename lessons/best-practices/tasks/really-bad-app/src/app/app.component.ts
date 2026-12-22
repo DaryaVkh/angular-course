@@ -1,9 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  OnInit,
+  computed,
   inject,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   NavigationEnd,
   Router,
@@ -11,22 +12,30 @@ import {
   RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { MockServerService } from './services/mock-server.service';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AppComponent implements OnInit {
-  server = inject(MockServerService);
-  router = inject(Router);
-  teamName = '';
-  displayName = '';
-  unreadCount = 0;
-  currentPage = 'Обзор';
-  links = [
+export class AppComponent {
+  private readonly server = inject(MockServerService);
+  private readonly router = inject(Router);
+
+  protected readonly preferences = toSignal(this.server.getPreferences(), {
+    initialValue: null,
+  });
+  private readonly notices = toSignal(this.server.getNotices(), {
+    initialValue: null,
+  });
+  protected readonly unreadCount = computed(
+    () => this.notices()?.filter((notice) => !notice.read).length ?? 0,
+  );
+
+  protected readonly links = [
     { path: '/dashboard', label: 'Обзор', icon: '◫' },
     { path: '/tasks', label: 'Задачи', icon: '☑' },
     { path: '/team', label: 'Команда', icon: '♧' },
@@ -35,21 +44,16 @@ export class AppComponent implements OnInit {
     { path: '/settings', label: 'Настройки', icon: '⚙' },
   ];
 
-  ngOnInit(): void {
-    this.server.getPreferences().subscribe((preferences) => {
-      this.teamName = preferences.teamName;
-      this.displayName = preferences.displayName;
-    });
-    this.server.getNotices().subscribe((notices) => {
-      this.unreadCount = notices.filter((notice) => !notice.read).length;
-    });
-    this.router.events.subscribe((event) => {
-      if (event instanceof NavigationEnd) {
-        this.currentPage =
-          this.links.find((link) =>
-            event.urlAfterRedirects.startsWith(link.path),
-          )?.label ?? 'Обзор';
-      }
-    });
-  }
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+  protected readonly currentPage = computed(
+    () =>
+      this.links.find((link) => this.url().startsWith(link.path))?.label ??
+      'Обзор',
+  );
 }
