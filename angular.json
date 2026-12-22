@@ -14,7 +14,7 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "outputPath": "lessons/animations/tasks/simple-animations",
+            "outputPath": "dist/lessons/animations/tasks/simple-animations",
             "index": "lessons/animations/tasks/simple-animations/src/index.html",
             "browser": "lessons/animations/tasks/simple-animations/src/main.ts",
             "polyfills": ["zone.js"],
