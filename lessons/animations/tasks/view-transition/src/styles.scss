@@ -1,3 +1,58 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.blog-header {
+  view-transition-name: blog-header;
+}
+
+blog-thumbnail a > img,
+post > div > img {
+  view-transition-class: post-image;
+}
+
+::view-transition-group(*) {
+  animation-duration: 800ms;
+  animation-timing-function: ease-in-out;
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 600ms;
+}
+
+::view-transition-group(.post-image) {
+  z-index: 1;
+}
+
+::view-transition-old(.post-image):not(:only-child),
+::view-transition-new(.post-image):not(:only-child) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(blog-header) {
+  z-index: 2;
+}
+
+::view-transition-old(blog-header) {
+  animation: header-out 800ms ease-in-out both;
+}
+
+::view-transition-new(blog-header) {
+  animation: header-in 800ms ease-in-out both;
+}
+
+@keyframes header-out {
+  to {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes header-in {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}

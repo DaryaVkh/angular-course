@@ -15,10 +15,14 @@ import { ThumbnailHeaderComponent } from './thumbnail-header.component';
         width="960"
         height="540"
         class="rounded-t-3xl"
-        [priority]="post().id === '1'" />
-      <h2 class="p-3 text-3xl">{{ post().title }}</h2>
+        [priority]="post().id === '1'"
+        [style.view-transition-name]="'post-image-' + post().id" />
+      <h2 class="p-3 text-3xl"
+          [style.view-transition-name]="'post-title-' + post().id">
+        {{ post().title }}
+      </h2>
       <p class="p-3">{{ post().description }}</p>
-      <thumbnail-header [date]="post().date" />
+      <thumbnail-header [postId]="post().id" [date]="post().date" />
     </a>
   `,
   host: {
