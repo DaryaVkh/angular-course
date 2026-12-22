@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   model,
 } from '@angular/core';
@@ -39,14 +40,20 @@ export class AppComponent {
   ram = model(false);
   gpu = model(false);
 
+  protected extrasCount = computed(
+    () => [this.drive(), this.ram(), this.gpu()].filter(Boolean).length,
+  );
+
   constructor() {
-    /* 
-      Explain for your junior team mate why this bug occurs ...
-    */
+    // В `drive() || ram() || gpu()` при true у drive остальные сигналы не
+    // читаются, поэтому effect перестаёт отслеживать их изменения.
+    let previousCount = 0;
     effect(() => {
-      if (this.drive() || this.ram() || this.gpu()) {
+      const currentCount = this.extrasCount();
+      if (currentCount > previousCount) {
         alert('Price increased!');
       }
+      previousCount = currentCount;
     });
   }
 }
