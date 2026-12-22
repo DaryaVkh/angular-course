@@ -1,0 +1,72 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">ОСТАЁМСЯ НА СВЯЗИ</p>
+    <h1>
+      Уведомления
+      <span class="accent">.</span>
+    </h1>
+    <p>Важное о задачах, людях и рабочем пространстве.</p>
+  </div>
+  <button
+    class="button primary"
+    type="button"
+    (click)="send()"
+    [disabled]="sending">
+    {{ sending ? 'Отправляем…' : '+ Тестовое уведомление' }}
+  </button>
+</section>
+<section class="panel">
+  <div class="panel-heading">
+    <h2>
+      Входящие
+      <span class="pill violet">{{ getUnreadCount() }}</span>
+    </h2>
+    <label class="checkbox-label">
+      <input type="checkbox" [(ngModel)]="onlyUnread" />
+      Только непрочитанные
+    </label>
+  </div>
+  @if (loading) {
+    <p class="loading" role="status">Проверяем входящие…</p>
+  } @else {
+    @for (notice of getVisibleNotices(); track $index) {
+      <article class="notice-row" [class.unread]="!notice.read">
+        <span class="notice-icon">
+          {{
+            notice.category === 'task'
+              ? '☑'
+              : notice.category === 'team'
+                ? '♧'
+                : '◇'
+          }}
+        </span>
+        <div class="grow">
+          <span class="eyebrow">{{ categories[notice.category] }}</span>
+          <h3>{{ notice.message }}</h3>
+          <small>{{ notice.createdAt | date: 'dd.MM.yyyy · HH:mm' }}</small>
+        </div>
+        @if (!notice.read) {
+          <button class="button small" type="button" (click)="read(notice)">
+            Прочитано
+          </button>
+        }
+        <button
+          class="icon-button"
+          type="button"
+          (click)="remove(notice)"
+          [attr.aria-label]="'Удалить уведомление: ' + notice.message">
+          ×
+        </button>
+      </article>
+    } @empty {
+      <div class="empty-state">
+        <span>◇</span>
+        <h2>Вы всё прочитали</h2>
+        <p>Самое время вернуться к своим планам.</p>
+      </div>
+    }
+  }
+  <p class="muted checked-at">
+    Последняя проверка: {{ lastChecked | date: 'HH:mm:ss' }}
+  </p>
+</section>
