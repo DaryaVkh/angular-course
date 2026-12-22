@@ -8,10 +8,10 @@
     <p>Маленькие детали вашего рабочего пространства.</p>
   </div>
 </section>
-@if (loading) {
+@if (loading()) {
   <p class="loading" role="status">Загружаем настройки…</p>
 } @else {
-  <div [class.compact-settings]="compact">
+  <div [class.compact-settings]="compact()">
     <div class="settings-columns">
       <form class="panel settings-form" [formGroup]="form" (ngSubmit)="save()">
         <h2>Рабочее пространство</h2>
@@ -24,6 +24,7 @@
           Ваше имя
           <input
             id="display-name"
+            #displayNameInput
             formControlName="displayName"
             maxlength="80" />
         </label>
@@ -41,15 +42,15 @@
           </p>
         }
         <div class="form-actions">
-          <button class="button primary" type="submit" [disabled]="saving">
-            {{ saving ? 'Сохраняем…' : 'Сохранить изменения' }}
+          <button class="button primary" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Сохраняем…' : 'Сохранить изменения' }}
           </button>
           <button class="button" type="button" (click)="focusName()">
             Изменить имя
           </button>
         </div>
-        @if (message) {
-          <p class="feedback" role="status">{{ message }}</p>
+        @if (message()) {
+          <p class="feedback" role="status">{{ message() }}</p>
         }
       </form>
       <aside class="panel settings-preview">

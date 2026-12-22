@@ -1,7 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class TaskDraftService {
-  title = '';
-  memberId = 1;
+  readonly title = signal('');
+  readonly memberId = signal(1);
 }

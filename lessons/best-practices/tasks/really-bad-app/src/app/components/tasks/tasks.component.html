@@ -7,10 +7,10 @@
     </h1>
     <p>Здесь большие планы превращаются в понятные шаги.</p>
   </div>
-  <span class="count-chip">{{ tasks.length }} задач</span>
+  <span class="count-chip">{{ tasks()?.length ?? 0 }} задач</span>
 </section>
 <section class="panel quick-create">
-  <app-task-create [members]="members" />
+  <app-task-create [members]="members()" />
 </section>
 <section class="panel">
   <div class="toolbar">
@@ -31,22 +31,26 @@
       class="button"
       type="button"
       (click)="reverse()"
-      [disabled]="busy || loading">
+      [disabled]="busy() || tasks() === null">
       ↕ Обратный порядок
     </button>
   </div>
-  @if (message) {
-    <p role="status" class="feedback">{{ message }}</p>
+  @if (message()) {
+    <p role="status" class="feedback">{{ message() }}</p>
   }
-  @if (loading) {
+  @if (tasks() === null) {
     <p class="loading" role="status">Загружаем задачи…</p>
   } @else {
     <div class="task-list">
-      @for (task of tasks | taskFilter: query : status; track $index) {
+      @for (
+        task of tasks() ?? [] | taskFilter: query() : status();
+        track task.id
+      ) {
         <app-task-row
           [task]="task"
-          [members]="members"
+          [members]="members()"
           (statusChanged)="changeStatus(task, $event)"
+          (priorityChanged)="changePriority(task, $event)"
           (removed)="remove(task)" />
       } @empty {
         <div class="empty-state">

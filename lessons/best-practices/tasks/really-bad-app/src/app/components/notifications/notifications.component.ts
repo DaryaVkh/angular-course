@@ -2,57 +2,68 @@ import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  OnInit,
+  DestroyRef,
+  computed,
   inject,
+  signal,
 } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { interval } from 'rxjs';
-import { Notice } from '../../models';
 import { MockServerService } from '../../services/mock-server.service';
 
 @Component({
   selector: 'app-notifications',
   imports: [DatePipe, FormsModule],
   templateUrl: './notifications.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NotificationsComponent implements OnInit {
-  server = inject(MockServerService);
-  notices: Notice[] = [];
-  onlyUnread = false;
-  loading = true;
-  sending = false;
-  lastChecked = new Date();
-  categories = { task: 'Задачи', team: 'Команда', system: 'Пространство' };
+export class NotificationsComponent {
+  private readonly server = inject(MockServerService);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly notices = toSignal(this.server.getNotices(), {
+    initialValue: null,
+  });
+  protected readonly onlyUnread = signal(false);
+  protected readonly sending = signal(false);
+  protected readonly lastChecked = signal(new Date());
+  protected readonly categories = {
+    task: 'Задачи',
+    team: 'Команда',
+    system: 'Пространство',
+  };
+  protected readonly visibleNotices = computed(() =>
+    (this.notices() ?? [])
+      .filter((notice) => !this.onlyUnread() || !notice.read)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+  );
+  protected readonly unreadCount = computed(
+    () => (this.notices() ?? []).filter((notice) => !notice.read).length,
+  );
 
-  ngOnInit(): void {
-    this.server.getNotices().subscribe((notices) => {
-      this.notices = notices;
-      this.loading = false;
-    });
-    interval(2000).subscribe(() => (this.lastChecked = new Date()));
+  constructor() {
+    const timer = setInterval(() => this.lastChecked.set(new Date()), 2000);
+    this.destroyRef.onDestroy(() => clearInterval(timer));
   }
 
-  getVisibleNotices(): Notice[] {
-    return this.notices
-      .filter((notice) => !this.onlyUnread || !notice.read)
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  read(id: number): void {
+    this.server
+      .markNoticeRead(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
   }
 
-  getUnreadCount(): number {
-    return this.notices.filter((notice) => !notice.read).length;
-  }
-
-  read(notice: Notice): void {
-    this.server.markNoticeRead(notice.id).subscribe(() => {});
-  }
-
-  remove(notice: Notice): void {
-    this.server.deleteNotice(notice.id).subscribe(() => {});
+  remove(id: number): void {
+    this.server
+      .deleteNotice(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
   }
 
   send(): void {
-    this.sending = true;
-    this.server.sendTestNotice().subscribe(() => (this.sending = false));
+    this.sending.set(true);
+    this.server
+      .sendTestNotice()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.sending.set(false));
   }
 }
