@@ -17,7 +17,7 @@
       type="button"
       class="pill priority-button"
       [class.danger]="task.priority === 'high'"
-      (click)="togglePriority()"
+      (click)="priorityToggled.emit()"
       title="Переключить приоритет">
       {{ priorities[task.priority] }}
     </button>

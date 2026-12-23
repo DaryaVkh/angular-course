@@ -41,6 +41,10 @@ export class TasksComponent implements OnInit {
       .subscribe(() => (this.message = 'Статус обновлён'));
   }
 
+  togglePriority(id: number): void {
+    this.server.toggleTaskPriority(id).subscribe();
+  }
+
   remove(task: Task): void {
     this.server
       .deleteTask(task.id)

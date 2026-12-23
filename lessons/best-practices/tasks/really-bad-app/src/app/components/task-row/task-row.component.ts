@@ -18,6 +18,7 @@ export class TaskRowComponent {
   @Input({ required: true }) task!: Task;
   @Input() members: Member[] = [];
   @Output() statusChanged = new EventEmitter<TaskStatus>();
+  @Output() priorityToggled = new EventEmitter<void>();
   @Output() removed = new EventEmitter<void>();
   priorities = PRIORITY_LABELS;
   expanded = false;
@@ -28,9 +29,5 @@ export class TaskRowComponent {
       this.members.find((member) => member.id === this.task.memberId)?.name ??
       '—'
     );
-  }
-
-  togglePriority(): void {
-    this.task.priority = this.task.priority === 'high' ? 'normal' : 'high';
   }
 }

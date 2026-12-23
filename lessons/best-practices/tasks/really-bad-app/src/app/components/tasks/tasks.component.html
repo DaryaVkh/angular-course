@@ -47,6 +47,7 @@
           [task]="task"
           [members]="members"
           (statusChanged)="changeStatus(task, $event)"
+          (priorityToggled)="togglePriority(task.id)"
           (removed)="remove(task)" />
       } @empty {
         <div class="empty-state">
