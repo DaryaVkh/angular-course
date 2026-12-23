@@ -1,3 +1,25 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.blog-header {
+  view-transition-name: blog-header;
+}
+
+::view-transition-group(*) {
+  animation-duration: 600ms;
+}
+
+::view-transition-old(blog-header) {
+  animation: slide-up 600ms ease-in-out;
+}
+
+::view-transition-new(blog-header) {
+  animation: slide-up 600ms ease-in-out reverse;
+}
+
+@keyframes slide-up {
+  to {
+    transform: translateY(-100%);
+  }
+}

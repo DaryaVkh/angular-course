@@ -6,18 +6,12 @@ import {
   input,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ThumbnailHeaderComponent } from '../blog/thumbnail-header.component';
 import { fakeTextChapters, posts } from '../data';
 import { PostHeaderComponent } from './post-header.component';
 
 @Component({
   selector: 'post',
-  imports: [
-    ThumbnailHeaderComponent,
-    NgOptimizedImage,
-    PostHeaderComponent,
-    RouterLink,
-  ],
+  imports: [NgOptimizedImage, PostHeaderComponent, RouterLink],
   template: `
     <div class="relative w-full max-w-[800px]">
       <button
@@ -25,9 +19,18 @@ import { PostHeaderComponent } from './post-header.component';
         class="absolute left-2 top-2 z-20 rounded-md border bg-white p-2">
         Back
       </button>
-      <img [ngSrc]="post().image" alt="" width="960" height="540" />
-      <h2 class="p-7 text-center text-5xl">{{ post().title }}</h2>
-      <post-header [date]="post().date" class="mb-20" />
+      <img
+        [ngSrc]="post().image"
+        [style.view-transition-name]="'cover-' + id()"
+        alt=""
+        width="960"
+        height="540" />
+      <h2
+        class="p-7 text-center text-5xl"
+        [style.view-transition-name]="'title-' + id()">
+        {{ post().title }}
+      </h2>
+      <post-header [id]="id()" [date]="post().date" class="mb-20" />
       @for (chapter of fakeTextChapter; track $index) {
         <p class="mt-6 px-3">{{ chapter }}</p>
       }
