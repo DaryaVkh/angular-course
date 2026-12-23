@@ -31,10 +31,14 @@ export class CatalogComponent {
    * `category` из this.route.queryParamMap
    */
   protected readonly activeCategory = toSignal(
-    this.route.queryParamMap.pipe(map(() => null as ProductCategory | null)),
-    { initialValue: null },
+    this.route.queryParamMap.pipe(
+      map(params => {
+        const category = params.get('category');
+        return (category as ProductCategory | null) ?? null;
+      })
+    ),
+    { initialValue: null }
   );
-
   protected readonly products = toSignal(
     toObservable(this.activeCategory).pipe(switchMap((category) => this.productsService.getAll(category))),
     { initialValue: [] as readonly Product[] },
