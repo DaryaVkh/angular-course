@@ -13,6 +13,7 @@ import { TaskDraftService } from '../../services/task-draft.service';
 
 @Component({
   selector: 'app-task-create',
+  providers: [TaskDraftService],
   imports: [FormsModule],
   template: `
     <form class="inline-form" (ngSubmit)="create()">

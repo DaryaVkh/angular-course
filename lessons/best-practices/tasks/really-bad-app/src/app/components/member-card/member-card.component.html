@@ -19,18 +19,22 @@
         ((tasks | workload: member.id) / member.capacity) * 100
       "></span>
   </div>
-  <button class="button full-width" type="button" (click)="editing = !editing">
-    {{ editing ? 'Закрыть' : 'Редактировать' }}
+  <button
+    class="button full-width"
+    type="button"
+    (click)="toggleEditor()"
+    [disabled]="saving">
+    {{ draft ? 'Закрыть' : 'Редактировать' }}
   </button>
-  @if (editing) {
+  @if (draft; as profile) {
     <div class="member-editor">
       <label>
         Имя
-        <input [(ngModel)]="member.name" maxlength="80" />
+        <input [disabled]="saving" [(ngModel)]="profile.name" maxlength="80" />
       </label>
       <label>
         Роль
-        <input [(ngModel)]="member.role" maxlength="80" />
+        <input [disabled]="saving" [(ngModel)]="profile.role" maxlength="80" />
       </label>
       <label>
         Личная заметка
@@ -40,7 +44,7 @@
         class="button primary"
         type="button"
         (click)="save()"
-        [disabled]="saving || !member.name.trim() || !member.role.trim()">
+        [disabled]="saving || !profile.name.trim() || !profile.role.trim()">
         {{ saving ? 'Сохраняем…' : 'Сохранить профиль' }}
       </button>
     </div>

@@ -55,7 +55,8 @@ export class SettingsComponent implements OnInit {
 
   ngOnInit(): void {
     this.server.getPreferences().subscribe((preferences) => {
-      this.form.patchValue(preferences);
+      if (this.saving || this.form.dirty) return;
+      this.form.patchValue(preferences, { emitEvent: false });
       this.teamName.set(preferences.teamName);
       this.weeklyHours.set(preferences.weeklyHours);
       this.loading = false;
@@ -86,8 +87,10 @@ export class SettingsComponent implements OnInit {
       return;
     }
     this.saving = true;
+    this.form.markAsPristine();
     this.server.savePreferences(preferences).subscribe(() => {
       this.saving = false;
+      if (this.form.dirty) return;
       this.message = 'Настройки сохранены';
     });
   }

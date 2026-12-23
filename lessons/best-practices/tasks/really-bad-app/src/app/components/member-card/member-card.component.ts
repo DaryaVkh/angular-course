@@ -19,18 +19,23 @@ export class MemberCardComponent {
   @Input({ required: true }) member!: Member;
   @Input() tasks: Task[] = [];
   server = inject(MockServerService);
-  editing = false;
+  draft: Member | null = null;
   note = '';
   saving = false;
   message = '';
 
+  toggleEditor(): void {
+    this.message = '';
+    this.draft = this.draft ? null : { ...this.member };
+  }
+
   save(): void {
-    if (!this.member.name.trim() || !this.member.role.trim() || this.saving)
-      return;
+    const draft = this.draft;
+    if (!draft?.name.trim() || !draft.role.trim() || this.saving) return;
     this.saving = true;
-    this.server.saveMember(this.member).subscribe(() => {
+    this.server.saveMember({ ...draft }).subscribe(() => {
       this.saving = false;
-      this.editing = false;
+      this.draft = null;
       this.message = 'Профиль сохранён';
     });
   }
