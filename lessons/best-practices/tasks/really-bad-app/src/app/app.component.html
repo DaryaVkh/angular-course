@@ -1,0 +1,60 @@
+<div class="app-layout">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/dashboard">
+      <span class="brand-mark">б.</span>
+      бюро
+    </a>
+    <div class="workspace">
+      <span class="workspace-symbol">С</span>
+      <div>
+        <strong>{{ teamName || 'Рабочее пространство' }}</strong>
+        <small>Наша команда</small>
+      </div>
+    </div>
+    <p class="nav-caption">РАБОЧЕЕ ПРОСТРАНСТВО</p>
+    <nav aria-label="Главная навигация">
+      @for (link of links; track $index) {
+        <a
+          [routerLink]="link.path"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page">
+          <span class="nav-icon" aria-hidden="true">{{ link.icon }}</span>
+          {{ link.label }}
+          @if (link.path === '/notifications' && unreadCount > 0) {
+            <span class="nav-count">{{ unreadCount }}</span>
+          }
+        </a>
+      }
+    </nav>
+    <div class="sidebar-note">
+      <span class="status-dot"></span>
+      Всё начинается с хорошей идеи.
+    </div>
+    <a class="profile" routerLink="/settings">
+      <span class="avatar">АЛ</span>
+      <div>
+        <strong>{{ displayName || 'Алексей' }}</strong>
+        <small>Моё пространство</small>
+      </div>
+      <span>↗</span>
+    </a>
+  </aside>
+  <div class="main-layout">
+    <header class="topbar">
+      <span>
+        Рабочее пространство
+        <span class="breadcrumb-divider">/</span>
+        <strong>{{ currentPage }}</strong>
+      </span>
+      <a routerLink="/notifications" class="topbar-notices">
+        Уведомления
+        <span class="pill">{{ unreadCount }}</span>
+      </a>
+    </header>
+    <main id="main-content"><router-outlet /></main>
+    <footer>
+      Бюро
+      <span>Меньше суеты. Больше сделанного.</span>
+    </footer>
+  </div>
+</div>
