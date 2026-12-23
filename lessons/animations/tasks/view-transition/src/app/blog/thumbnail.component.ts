@@ -11,14 +11,19 @@ import { ThumbnailHeaderComponent } from './thumbnail-header.component';
     <a [routerLink]="['post', post().id]">
       <img
         [ngSrc]="post().image"
+        [style.view-transition-name]="'cover-' + post().id"
         alt=""
         width="960"
         height="540"
         class="rounded-t-3xl"
         [priority]="post().id === '1'" />
-      <h2 class="p-3 text-3xl">{{ post().title }}</h2>
+      <h2
+        class="p-3 text-3xl"
+        [style.view-transition-name]="'title-' + post().id">
+        {{ post().title }}
+      </h2>
       <p class="p-3">{{ post().description }}</p>
-      <thumbnail-header [date]="post().date" />
+      <thumbnail-header [id]="post().id" [date]="post().date" />
     </a>
   `,
   host: {
