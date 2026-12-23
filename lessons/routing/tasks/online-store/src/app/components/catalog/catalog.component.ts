@@ -24,7 +24,12 @@ export class CatalogComponent {
   protected readonly categoryLabels = CATEGORY_LABELS;
 
   protected readonly activeCategory = toSignal(
-    this.route.queryParamMap.pipe(map((params) => params.get('category') as ProductCategory | null)),
+    this.route.queryParamMap.pipe(
+      map((params) => {
+        const category = params.get('category');
+        return ALL_CATEGORIES.find((item) => item === category) ?? null;
+      }),
+    ),
     { initialValue: null },
   );
 
