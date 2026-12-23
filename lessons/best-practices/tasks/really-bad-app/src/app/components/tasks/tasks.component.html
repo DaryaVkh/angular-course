@@ -42,7 +42,7 @@
     <p class="loading" role="status">Загружаем задачи…</p>
   } @else {
     <div class="task-list">
-      @for (task of tasks | taskFilter: query : status; track $index) {
+      @for (task of tasks | taskFilter: query : status; track task.id) {
         <app-task-row
           [task]="task"
           [members]="members"

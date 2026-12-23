@@ -55,7 +55,7 @@
   <p class="loading" role="status">Знакомимся с командой…</p>
 } @else {
   <div class="members-grid">
-    @for (member of getMembers(); track $index) {
+    @for (member of getMembers(); track member.id) {
       <app-member-card [member]="member" [tasks]="tasks" />
     } @empty {
       <p class="empty-state">Никого не нашли. Попробуйте другое имя.</p>
