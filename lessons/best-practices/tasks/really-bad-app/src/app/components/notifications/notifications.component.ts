@@ -1,10 +1,6 @@
 import { DatePipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  inject,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { interval } from 'rxjs';
 import { Notice } from '../../models';
@@ -16,7 +12,7 @@ import { MockServerService } from '../../services/mock-server.service';
   templateUrl: './notifications.component.html',
   changeDetection: ChangeDetectionStrategy.Default,
 })
-export class NotificationsComponent implements OnInit {
+export class NotificationsComponent {
   server = inject(MockServerService);
   notices: Notice[] = [];
   onlyUnread = false;
@@ -25,12 +21,17 @@ export class NotificationsComponent implements OnInit {
   lastChecked = new Date();
   categories = { task: 'Задачи', team: 'Команда', system: 'Пространство' };
 
-  ngOnInit(): void {
-    this.server.getNotices().subscribe((notices) => {
-      this.notices = notices;
-      this.loading = false;
-    });
-    interval(2000).subscribe(() => (this.lastChecked = new Date()));
+  constructor() {
+    this.server
+      .getNotices()
+      .pipe(takeUntilDestroyed())
+      .subscribe((notices) => {
+        this.notices = notices;
+        this.loading = false;
+      });
+    interval(2000)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => (this.lastChecked = new Date()));
   }
 
   getVisibleNotices(): Notice[] {

@@ -1,11 +1,11 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  OnInit,
   effect,
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormControl,
   FormGroup,
@@ -20,7 +20,7 @@ import { MockServerService } from '../../services/mock-server.service';
   templateUrl: './settings.component.html',
   changeDetection: ChangeDetectionStrategy.Default,
 })
-export class SettingsComponent implements OnInit {
+export class SettingsComponent {
   server = inject(MockServerService);
   form = new FormGroup({
     teamName: new FormControl('', {
@@ -44,31 +44,28 @@ export class SettingsComponent implements OnInit {
   loading = true;
   saving = false;
   message = '';
-  compact = window.innerWidth < 900;
 
   constructor() {
     effect(() =>
       this.previewName.set(this.teamName().trim() || 'Ваша команда'),
     );
     effect(() => this.monthlyHours.set(this.weeklyHours() * 4));
-  }
 
-  ngOnInit(): void {
-    this.server.getPreferences().subscribe((preferences) => {
-      this.form.patchValue(preferences);
-      this.teamName.set(preferences.teamName);
-      this.weeklyHours.set(preferences.weeklyHours);
-      this.loading = false;
-    });
-    this.form.valueChanges.subscribe((value) => {
+    this.server
+      .getPreferences()
+      .pipe(takeUntilDestroyed())
+      .subscribe((preferences) => {
+        if (this.saving || this.form.dirty) return;
+        this.form.patchValue(preferences, { emitEvent: false });
+        this.teamName.set(preferences.teamName);
+        this.weeklyHours.set(preferences.weeklyHours);
+        this.loading = false;
+      });
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.teamName.set(value.teamName ?? '');
       this.weeklyHours.set(value.weeklyHours ?? 0);
       this.message = '';
     });
-    window.addEventListener(
-      'resize',
-      () => (this.compact = window.innerWidth < 900),
-    );
   }
 
   focusName(): void {
@@ -86,8 +83,10 @@ export class SettingsComponent implements OnInit {
       return;
     }
     this.saving = true;
+    this.form.markAsPristine();
     this.server.savePreferences(preferences).subscribe(() => {
       this.saving = false;
+      if (this.form.dirty) return;
       this.message = 'Настройки сохранены';
     });
   }

@@ -18,13 +18,21 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class MockServerService {
-  tasks$ = new BehaviorSubject<Task[]>(structuredClone(MOCK_TASKS));
-  members$ = new BehaviorSubject<Member[]>(structuredClone(MOCK_MEMBERS));
-  notices$ = new BehaviorSubject<Notice[]>(structuredClone(MOCK_NOTICES));
-  preferences$ = new BehaviorSubject<Preferences>(
+  private readonly tasks$ = new BehaviorSubject<Task[]>(
+    structuredClone(MOCK_TASKS),
+  );
+  private readonly members$ = new BehaviorSubject<Member[]>(
+    structuredClone(MOCK_MEMBERS),
+  );
+  private readonly notices$ = new BehaviorSubject<Notice[]>(
+    structuredClone(MOCK_NOTICES),
+  );
+  private readonly preferences$ = new BehaviorSubject<Preferences>(
     structuredClone(MOCK_PREFERENCES),
   );
-  activity$ = new BehaviorSubject<Activity[]>(structuredClone(MOCK_ACTIVITY));
+  private readonly activity$ = new BehaviorSubject<Activity[]>(
+    structuredClone(MOCK_ACTIVITY),
+  );
 
   private nextTaskId = 113;
   private nextMemberId = 6;
@@ -62,8 +70,7 @@ export class MockServerService {
         priority: 'normal',
         estimate: 4,
       };
-      this.tasks$.value.unshift(task);
-      this.tasks$.next(this.tasks$.value);
+      this.tasks$.next([task, ...this.tasks$.value]);
       this.record(`Добавлена задача «${title}»`);
       return task;
     });
@@ -73,20 +80,37 @@ export class MockServerService {
     return this.respond(() => {
       const task = this.tasks$.value.find((item) => item.id === id);
       if (task) {
-        task.status = status;
-        this.tasks$.next(this.tasks$.value);
+        this.tasks$.next(
+          this.tasks$.value.map((item) =>
+            item.id === id ? { ...item, status } : item,
+          ),
+        );
         this.record(`Изменён статус задачи «${task.title}»`);
       }
+    });
+  }
+
+  toggleTaskPriority(id: number): Observable<void> {
+    return this.respond(() => {
+      this.tasks$.next(
+        this.tasks$.value.map((task) =>
+          task.id === id
+            ? {
+                ...task,
+                priority: task.priority === 'high' ? 'normal' : 'high',
+              }
+            : task,
+        ),
+      );
     });
   }
 
   deleteTask(id: number): Observable<void> {
     return this.respond(() => {
       const tasks = this.tasks$.value;
-      const index = tasks.findIndex((task) => task.id === id);
-      if (index >= 0) {
-        const [task] = tasks.splice(index, 1);
-        this.tasks$.next(tasks);
+      const task = tasks.find((item) => item.id === id);
+      if (task) {
+        this.tasks$.next(tasks.filter((item) => item.id !== id));
         this.record(`Удалена задача «${task.title}»`);
       }
     });
@@ -94,8 +118,7 @@ export class MockServerService {
 
   reverseTasks(): Observable<void> {
     return this.respond(() => {
-      this.tasks$.value.reverse();
-      this.tasks$.next(this.tasks$.value);
+      this.tasks$.next([...this.tasks$.value].reverse());
     });
   }
 
@@ -109,8 +132,7 @@ export class MockServerService {
         active: true,
         color: '#c4cce9',
       };
-      this.members$.value.unshift(member);
-      this.members$.next(this.members$.value);
+      this.members$.next([member, ...this.members$.value]);
       this.record(`${name} теперь в команде`);
       return member;
     });
@@ -118,27 +140,28 @@ export class MockServerService {
 
   saveMember(member: Member): Observable<void> {
     return this.respond(() => {
-      const index = this.members$.value.findIndex(
-        (item) => item.id === member.id,
+      this.members$.next(
+        this.members$.value.map((item) =>
+          item.id === member.id ? { ...member } : item,
+        ),
       );
-      if (index >= 0) this.members$.value[index] = member;
-      this.members$.next(this.members$.value);
       this.record(`Обновлён профиль: ${member.name}`);
     });
   }
 
   reverseMembers(): Observable<void> {
     return this.respond(() => {
-      this.members$.value.reverse();
-      this.members$.next(this.members$.value);
+      this.members$.next([...this.members$.value].reverse());
     });
   }
 
   markNoticeRead(id: number): Observable<void> {
     return this.respond(() => {
-      const notice = this.notices$.value.find((item) => item.id === id);
-      if (notice) notice.read = true;
-      this.notices$.next(this.notices$.value);
+      this.notices$.next(
+        this.notices$.value.map((notice) =>
+          notice.id === id ? { ...notice, read: true } : notice,
+        ),
+      );
     });
   }
 
@@ -152,14 +175,14 @@ export class MockServerService {
 
   sendTestNotice(): Observable<void> {
     return this.respond(() => {
-      this.notices$.value.unshift({
+      const notice: Notice = {
         id: this.nextNoticeId++,
         message: 'Вы получили новое тестовое уведомление',
         category: 'system',
         read: false,
         createdAt: new Date().toISOString(),
-      });
-      this.notices$.next(this.notices$.value);
+      };
+      this.notices$.next([notice, ...this.notices$.value]);
     });
   }
 
@@ -176,11 +199,11 @@ export class MockServerService {
   }
 
   private record(message: string): void {
-    this.activity$.value.unshift({
+    const event: Activity = {
       id: this.nextActivityId++,
       message,
       createdAt: new Date().toISOString(),
-    });
-    this.activity$.next(this.activity$.value);
+    };
+    this.activity$.next([event, ...this.activity$.value]);
   }
 }

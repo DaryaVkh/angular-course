@@ -1,10 +1,6 @@
 import { DatePipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  inject,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { interval } from 'rxjs';
 import { Activity, Member, STATUS_LABELS, Task } from '../../models';
@@ -17,7 +13,7 @@ import { TaskCreateComponent } from '../task-create/task-create.component';
   templateUrl: './dashboard.component.html',
   changeDetection: ChangeDetectionStrategy.Default,
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent {
   server = inject(MockServerService);
   tasks: Task[] = [];
   members: Member[] = [];
@@ -26,16 +22,25 @@ export class DashboardComponent implements OnInit {
   now = new Date();
   loading = true;
 
-  ngOnInit(): void {
-    this.server.getTasks().subscribe((tasks) => {
-      this.tasks = tasks;
-      this.loading = false;
-    });
-    this.server.getMembers().subscribe((members) => (this.members = members));
+  constructor() {
+    this.server
+      .getTasks()
+      .pipe(takeUntilDestroyed())
+      .subscribe((tasks) => {
+        this.tasks = tasks;
+        this.loading = false;
+      });
+    this.server
+      .getMembers()
+      .pipe(takeUntilDestroyed())
+      .subscribe((members) => (this.members = members));
     this.server
       .getActivity()
+      .pipe(takeUntilDestroyed())
       .subscribe((activity) => (this.activity = activity));
-    interval(1000).subscribe(() => (this.now = new Date()));
+    interval(1000)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => (this.now = new Date()));
   }
 
   getStats(): {

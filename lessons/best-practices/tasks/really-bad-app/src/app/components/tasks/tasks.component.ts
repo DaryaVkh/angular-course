@@ -1,9 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  inject,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Member, Task, TaskStatus } from '../../models';
 import { TaskFilterPipe } from '../../pipes/task-filter.pipe';
@@ -17,7 +13,7 @@ import { TaskRowComponent } from '../task-row/task-row.component';
   templateUrl: './tasks.component.html',
   changeDetection: ChangeDetectionStrategy.Default,
 })
-export class TasksComponent implements OnInit {
+export class TasksComponent {
   server = inject(MockServerService);
   tasks: Task[] = [];
   members: Member[] = [];
@@ -27,18 +23,28 @@ export class TasksComponent implements OnInit {
   busy = false;
   message = '';
 
-  ngOnInit(): void {
-    this.server.getTasks().subscribe((tasks) => {
-      this.tasks = tasks;
-      this.loading = false;
-    });
-    this.server.getMembers().subscribe((members) => (this.members = members));
+  constructor() {
+    this.server
+      .getTasks()
+      .pipe(takeUntilDestroyed())
+      .subscribe((tasks) => {
+        this.tasks = tasks;
+        this.loading = false;
+      });
+    this.server
+      .getMembers()
+      .pipe(takeUntilDestroyed())
+      .subscribe((members) => (this.members = members));
   }
 
   changeStatus(task: Task, status: TaskStatus): void {
     this.server
       .setTaskStatus(task.id, status)
       .subscribe(() => (this.message = 'Статус обновлён'));
+  }
+
+  togglePriority(id: number): void {
+    this.server.toggleTaskPriority(id).subscribe();
   }
 
   remove(task: Task): void {

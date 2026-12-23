@@ -13,6 +13,7 @@ import { TaskDraftService } from '../../services/task-draft.service';
 
 @Component({
   selector: 'app-task-create',
+  providers: [TaskDraftService],
   imports: [FormsModule],
   template: `
     <form class="inline-form" (ngSubmit)="create()">
@@ -28,7 +29,7 @@ import { TaskDraftService } from '../../services/task-draft.service';
       <label>
         Исполнитель
         <select name="memberId" [(ngModel)]="draft.memberId">
-          @for (member of members; track $index) {
+          @for (member of members; track member.id) {
             <option [ngValue]="member.id">{{ member.name }}</option>
           }
         </select>
