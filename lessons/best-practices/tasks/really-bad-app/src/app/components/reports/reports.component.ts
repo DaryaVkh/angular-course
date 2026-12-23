@@ -1,11 +1,11 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  OnInit,
   effect,
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Member, Task } from '../../models';
 import { MockServerService } from '../../services/mock-server.service';
@@ -16,7 +16,7 @@ import { MockServerService } from '../../services/mock-server.service';
   templateUrl: './reports.component.html',
   changeDetection: ChangeDetectionStrategy.Default,
 })
-export class ReportsComponent implements OnInit {
+export class ReportsComponent {
   server = inject(MockServerService);
   tasks: Task[] = [];
   members: Member[] = [];
@@ -27,16 +27,21 @@ export class ReportsComponent implements OnInit {
 
   constructor() {
     effect(() => this.plannedCapacity.set(this.weeks() * this.weeklyHours()));
-  }
 
-  ngOnInit(): void {
-    this.server.getTasks().subscribe((tasks) => {
-      this.tasks = tasks;
-      this.loading = false;
-    });
-    this.server.getMembers().subscribe((members) => (this.members = members));
+    this.server
+      .getTasks()
+      .pipe(takeUntilDestroyed())
+      .subscribe((tasks) => {
+        this.tasks = tasks;
+        this.loading = false;
+      });
+    this.server
+      .getMembers()
+      .pipe(takeUntilDestroyed())
+      .subscribe((members) => (this.members = members));
     this.server
       .getPreferences()
+      .pipe(takeUntilDestroyed())
       .subscribe((preferences) =>
         this.weeklyHours.set(preferences.weeklyHours),
       );

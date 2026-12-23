@@ -11,7 +11,7 @@
 @if (loading) {
   <p class="loading" role="status">Загружаем настройки…</p>
 } @else {
-  <div [class.compact-settings]="compact">
+  <div>
     <div class="settings-columns">
       <form class="panel settings-form" [formGroup]="form" (ngSubmit)="save()">
         <h2>Рабочее пространство</h2>

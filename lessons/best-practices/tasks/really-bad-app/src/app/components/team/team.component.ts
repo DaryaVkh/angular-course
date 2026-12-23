@@ -1,9 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  inject,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Member, Task } from '../../models';
 import { MockServerService } from '../../services/mock-server.service';
@@ -15,7 +11,7 @@ import { MemberCardComponent } from '../member-card/member-card.component';
   templateUrl: './team.component.html',
   changeDetection: ChangeDetectionStrategy.Default,
 })
-export class TeamComponent implements OnInit {
+export class TeamComponent {
   server = inject(MockServerService);
   members: Member[] = [];
   tasks: Task[] = [];
@@ -26,12 +22,18 @@ export class TeamComponent implements OnInit {
   saving = false;
   reordering = false;
 
-  ngOnInit(): void {
-    this.server.getMembers().subscribe((members) => {
-      this.members = members;
-      this.loading = false;
-    });
-    this.server.getTasks().subscribe((tasks) => (this.tasks = tasks));
+  constructor() {
+    this.server
+      .getMembers()
+      .pipe(takeUntilDestroyed())
+      .subscribe((members) => {
+        this.members = members;
+        this.loading = false;
+      });
+    this.server
+      .getTasks()
+      .pipe(takeUntilDestroyed())
+      .subscribe((tasks) => (this.tasks = tasks));
   }
 
   getMembers(): Member[] {
