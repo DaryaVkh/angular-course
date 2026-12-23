@@ -33,7 +33,7 @@ export const routes: Routes = [
   { path: 'order/:orderId', component: OrderSuccessComponent },
   { path: 'login', component: LoginComponent },
   { path: 'profile', component: ProfileComponent, canActivate: [authGuard] },
-  { path: 'admin', component: AdminDashboardComponent, canActivate: [adminGuard] },
+  { path: 'admin', component: AdminDashboardComponent, canMatch: [adminGuard] },
   { path: 'admin', component: AccessDeniedComponent },
   { path: '**', component: NotFoundComponent }
 ];
