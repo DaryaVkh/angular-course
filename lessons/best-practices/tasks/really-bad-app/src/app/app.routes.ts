@@ -1,22 +1,42 @@
 import { Routes } from '@angular/router';
-import { DashboardComponent } from './dashboard/dashboard.component';
-import { TasksComponent } from './tasks/tasks.component';
-import { TeamComponent } from './team/team.component';
-import { ReportsComponent } from './reports/reports.component';
-import { NotificationsComponent } from './notifications/notifications.component';
-import { SettingsComponent } from './settings/settings.component';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-  { path: 'dashboard', component: DashboardComponent, title: 'Обзор — Бюро' },
-  { path: 'tasks', component: TasksComponent, title: 'Задачи — Бюро' },
-  { path: 'team', component: TeamComponent, title: 'Команда — Бюро' },
-  { path: 'reports', component: ReportsComponent, title: 'Отчёты — Бюро' },
+  {
+    path: 'dashboard',
+    loadComponent: () =>
+      import('./dashboard/dashboard.component').then((m) => m.DashboardComponent),
+    title: 'Обзор — Бюро',
+  },
+  {
+    path: 'tasks',
+    loadComponent: () =>
+      import('./tasks/tasks.component').then((m) => m.TasksComponent),
+    title: 'Задачи — Бюро',
+  },
+  {
+    path: 'team',
+    loadComponent: () =>
+      import('./team/team.component').then((m) => m.TeamComponent),
+    title: 'Команда — Бюро',
+  },
+  {
+    path: 'reports',
+    loadComponent: () =>
+      import('./reports/reports.component').then((m) => m.ReportsComponent),
+    title: 'Отчёты — Бюро',
+  },
   {
     path: 'notifications',
-    component: NotificationsComponent,
+    loadComponent: () =>
+      import('./notifications/notifications.component').then((m) => m.NotificationsComponent),
     title: 'Уведомления — Бюро',
   },
-  { path: 'settings', component: SettingsComponent, title: 'Настройки — Бюро' },
+  {
+    path: 'settings',
+    loadComponent: () =>
+      import('./settings/settings.component').then((m) => m.SettingsComponent),
+    title: 'Настройки — Бюро',
+  },
   { path: '**', redirectTo: 'dashboard' },
 ];
