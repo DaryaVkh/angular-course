@@ -9,14 +9,14 @@
   </div>
   <span class="count-chip">Командный срез</span>
 </section>
-@if (loading) {
+@if (loading()) {
   <p class="loading" role="status">Считаем результаты…</p>
 } @else {
   <div class="reports-top">
     <section class="panel">
       <p class="eyebrow">ОБЪЁМ РАБОТЫ</p>
       <div class="big-number">
-        {{ getTotalHours() }}
+        {{ totalHours() }}
         <span>часов</span>
       </div>
       <p class="muted">Оценка всех задач команды</p>
@@ -52,7 +52,7 @@
     <div class="panel-heading">
       <h2>Вклад команды</h2>
       <span class="muted">
-        {{ buildRows().length }} участников · {{ getTotalHours() }} ч
+        {{ rows().length }} участников · {{ totalHours() }} ч
       </span>
     </div>
     <div class="table-scroll">
@@ -67,7 +67,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (row of buildRows(); track $index) {
+          @for (row of rows(); track row.id) {
             <tr>
               <td>
                 <strong>{{ row.name }}</strong>
@@ -92,10 +92,10 @@
   <section class="panel">
     <div class="panel-heading">
       <h2>Движение проектов</h2>
-      <span class="muted">{{ buildProjects().length }} направления</span>
+      <span class="muted">{{ projects().length }} направления</span>
     </div>
     <div class="projects-grid">
-      @for (project of buildProjects(); track $index) {
+      @for (project of projects(); track project.name) {
         <article class="project-card">
           <span class="project-icon">↗</span>
           <h3>{{ project.name }}</h3>
