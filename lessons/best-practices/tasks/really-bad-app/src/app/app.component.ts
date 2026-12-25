@@ -11,7 +11,7 @@ import {
   RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
-import { MockServerService } from './services/mock-server.service';
+import { MockServerService } from './core/mock-server.service';
 
 @Component({
   selector: 'app-root',

@@ -5,10 +5,9 @@ import {
   inject,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Member, Task } from '../../models';
-import { MockServerService } from '../../services/mock-server.service';
-import { MemberCardComponent } from '../member-card/member-card.component';
-
+import { Member, Task } from '../models';
+import { MockServerService } from '../core/mock-server.service';
+import { MemberCardComponent } from './member-card/member-card.component';
 @Component({
   selector: 'app-team',
   imports: [FormsModule, MemberCardComponent],

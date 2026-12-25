@@ -12,7 +12,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { MockServerService } from '../../services/mock-server.service';
+import { MockServerService } from '../core/mock-server.service';
 
 @Component({
   selector: 'app-settings',

@@ -7,8 +7,8 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Member, Task } from '../../models';
-import { MockServerService } from '../../services/mock-server.service';
+import { Member, Task } from '../models';
+import { MockServerService } from '../core/mock-server.service';
 
 @Component({
   selector: 'app-reports',

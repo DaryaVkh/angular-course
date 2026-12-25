@@ -7,8 +7,8 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { interval } from 'rxjs';
-import { Notice } from '../../models';
-import { MockServerService } from '../../services/mock-server.service';
+import { Notice } from '../models';
+import { MockServerService } from '../core/mock-server.service';
 
 @Component({
   selector: 'app-notifications',

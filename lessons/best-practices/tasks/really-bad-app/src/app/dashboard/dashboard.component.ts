@@ -7,9 +7,9 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { interval } from 'rxjs';
-import { Activity, Member, STATUS_LABELS, Task } from '../../models';
-import { MockServerService } from '../../services/mock-server.service';
-import { TaskCreateComponent } from '../task-create/task-create.component';
+import { Activity, Member, STATUS_LABELS, Task } from '../models';
+import { MockServerService } from '../core/mock-server.service';
+import { TaskCreateComponent } from '../shared/ui/task-create/task-create.component';
 
 @Component({
   selector: 'app-dashboard',

@@ -6,8 +6,8 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Member, Task } from '../../models';
-import { WorkloadPipe } from '../../pipes/workload.pipe';
-import { MockServerService } from '../../services/mock-server.service';
+import { WorkloadPipe } from './workload.pipe';
+import { MockServerService } from '../../core/mock-server.service';
 
 @Component({
   selector: 'app-member-card',

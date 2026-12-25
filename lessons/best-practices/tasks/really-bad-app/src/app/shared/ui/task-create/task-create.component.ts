@@ -7,9 +7,9 @@ import {
   inject,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Member } from '../../models';
-import { MockServerService } from '../../services/mock-server.service';
-import { TaskDraftService } from '../../services/task-draft.service';
+import { Member } from '../../../models';
+import { MockServerService } from '../../../core/mock-server.service';
+import { TaskDraftService } from './task-draft.service';
 
 @Component({
   selector: 'app-task-create',

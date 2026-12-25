@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { Task } from '../models';
+import { Task } from '../../models';
 
 @Pipe({ name: 'workload', pure: false })
 export class WorkloadPipe implements PipeTransform {

@@ -5,11 +5,11 @@ import {
   inject,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Member, Task, TaskStatus } from '../../models';
-import { TaskFilterPipe } from '../../pipes/task-filter.pipe';
-import { MockServerService } from '../../services/mock-server.service';
-import { TaskCreateComponent } from '../task-create/task-create.component';
-import { TaskRowComponent } from '../task-row/task-row.component';
+import { Member, Task, TaskStatus } from '../models';
+import { TaskFilterPipe } from './task-filter.pipe';
+import { TaskCreateComponent } from '../shared/ui/task-create/task-create.component';
+import { TaskRowComponent } from './task-row/task-row.component';
+import { MockServerService } from '../core/mock-server.service';
 
 @Component({
   selector: 'app-tasks',
