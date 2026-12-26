@@ -11,25 +11,25 @@
     class="button primary"
     type="button"
     (click)="send()"
-    [disabled]="sending">
-    {{ sending ? 'Отправляем…' : '+ Тестовое уведомление' }}
+    [disabled]="sending()">
+    {{ sending() ? 'Отправляем…' : '+ Тестовое уведомление' }}
   </button>
 </section>
 <section class="panel">
   <div class="panel-heading">
     <h2>
       Входящие
-      <span class="pill violet">{{ getUnreadCount() }}</span>
+      <span class="pill violet">{{ unreadCount() }}</span>
     </h2>
     <label class="checkbox-label">
       <input type="checkbox" [(ngModel)]="onlyUnread" />
       Только непрочитанные
     </label>
   </div>
-  @if (loading) {
+  @if (loading()) {
     <p class="loading" role="status">Проверяем входящие…</p>
   } @else {
-    @for (notice of getVisibleNotices(); track $index) {
+    @for (notice of visibleNotices(); track notice.id) {
       <article class="notice-row" [class.unread]="!notice.read">
         <span class="notice-icon">
           {{
@@ -67,6 +67,6 @@
     }
   }
   <p class="muted checked-at">
-    Последняя проверка: {{ lastChecked | date: 'HH:mm:ss' }}
+    Последняя проверка: {{ lastChecked() | date: 'HH:mm:ss' }}
   </p>
 </section>

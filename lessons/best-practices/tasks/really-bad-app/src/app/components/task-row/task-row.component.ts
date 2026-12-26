@@ -6,18 +6,25 @@ import {
   Output,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Member, PRIORITY_LABELS, Task, TaskStatus } from '../../models';
+import {
+  Member,
+  Priority,
+  PRIORITY_LABELS,
+  Task,
+  TaskStatus,
+} from '../../models';
 
 @Component({
   selector: 'app-task-row',
   imports: [FormsModule],
   templateUrl: './task-row.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaskRowComponent {
   @Input({ required: true }) task!: Task;
   @Input() members: Member[] = [];
   @Output() statusChanged = new EventEmitter<TaskStatus>();
+  @Output() priorityChanged = new EventEmitter<Priority>();
   @Output() removed = new EventEmitter<void>();
   priorities = PRIORITY_LABELS;
   expanded = false;
@@ -31,6 +38,8 @@ export class TaskRowComponent {
   }
 
   togglePriority(): void {
-    this.task.priority = this.task.priority === 'high' ? 'normal' : 'high';
+    this.priorityChanged.emit(
+      this.task.priority === 'high' ? 'normal' : 'high',
+    );
   }
 }
