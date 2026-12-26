@@ -183,4 +183,18 @@ export class MockServerService {
     });
     this.activity$.next(this.activity$.value);
   }
+
+  setTaskPriority(id: number, priority: Task['priority']): Observable<void> {
+    return this.respond(() => {
+      const task = this.tasks$.value.find((item) => item.id === id);
+      if (task) {
+        this.tasks$.next(
+          this.tasks$.value.map((item) =>
+            item.id === id ? { ...item, priority } : item,
+          ),
+        );
+        this.record(`Изменён приоритет задачи «${task.title}»`);
+      }
+    });
+  }
 }
