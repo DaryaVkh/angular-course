@@ -1,7 +1,7 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { Task } from '../models';
 
-@Pipe({ name: 'workload', pure: false })
+@Pipe({ name: 'workload' })
 export class WorkloadPipe implements PipeTransform {
   transform(tasks: Task[], memberId: number): number {
     return tasks

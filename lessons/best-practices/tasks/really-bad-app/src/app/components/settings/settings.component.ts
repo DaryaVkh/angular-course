@@ -1,27 +1,31 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  OnInit,
-  effect,
+  computed,
+  DestroyRef,
   inject,
+  OnInit,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   FormControl,
   FormGroup,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { finalize, map, take, tap } from 'rxjs';
 import { MockServerService } from '../../services/mock-server.service';
 
 @Component({
   selector: 'app-settings',
   imports: [ReactiveFormsModule],
   templateUrl: './settings.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsComponent implements OnInit {
   server = inject(MockServerService);
+  destroyRef = inject(DestroyRef);
   form = new FormGroup({
     teamName: new FormControl('', {
       nonNullable: true,
@@ -37,38 +41,29 @@ export class SettingsComponent implements OnInit {
     }),
     digest: new FormControl(true, { nonNullable: true }),
   });
-  teamName = signal('');
-  weeklyHours = signal(32);
-  previewName = signal('');
-  monthlyHours = signal(128);
-  loading = true;
-  saving = false;
-  message = '';
-  compact = window.innerWidth < 900;
-
-  constructor() {
-    effect(() =>
-      this.previewName.set(this.teamName().trim() || 'Ваша команда'),
-    );
-    effect(() => this.monthlyHours.set(this.weeklyHours() * 4));
-  }
+  loading = signal(true);
+  saving = signal(false);
+  message = signal('');
+  formValue = toSignal(
+    this.form.valueChanges.pipe(
+      tap(() => this.message.set('')),
+      map(() => this.form.getRawValue()),
+    ),
+    { initialValue: this.form.getRawValue() },
+  );
+  previewName = computed(
+    () => this.formValue().teamName.trim() || 'Ваша команда',
+  );
+  monthlyHours = computed(() => this.formValue().weeklyHours * 4);
 
   ngOnInit(): void {
-    this.server.getPreferences().subscribe((preferences) => {
-      this.form.patchValue(preferences);
-      this.teamName.set(preferences.teamName);
-      this.weeklyHours.set(preferences.weeklyHours);
-      this.loading = false;
-    });
-    this.form.valueChanges.subscribe((value) => {
-      this.teamName.set(value.teamName ?? '');
-      this.weeklyHours.set(value.weeklyHours ?? 0);
-      this.message = '';
-    });
-    window.addEventListener(
-      'resize',
-      () => (this.compact = window.innerWidth < 900),
-    );
+    this.server
+      .getPreferences()
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe((preferences) => {
+        this.form.patchValue(preferences);
+        this.loading.set(false);
+      });
   }
 
   focusName(): void {
@@ -76,19 +71,24 @@ export class SettingsComponent implements OnInit {
   }
 
   save(): void {
-    if (this.form.invalid || this.saving) {
+    if (this.form.invalid || this.saving()) {
       this.form.markAllAsTouched();
       return;
     }
     const preferences = this.form.getRawValue();
     if (!preferences.teamName.trim() || !preferences.displayName.trim()) {
-      this.message = 'Название команды и имя не должны состоять из пробелов';
+      this.message.set('Название команды и имя не должны состоять из пробелов');
       return;
     }
-    this.saving = true;
-    this.server.savePreferences(preferences).subscribe(() => {
-      this.saving = false;
-      this.message = 'Настройки сохранены';
-    });
+    this.saving.set(true);
+    this.server
+      .savePreferences(preferences)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.saving.set(false)),
+      )
+      .subscribe(() => {
+        this.message.set('Настройки сохранены');
+      });
   }
 }

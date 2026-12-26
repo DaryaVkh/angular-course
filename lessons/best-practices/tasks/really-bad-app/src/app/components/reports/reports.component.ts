@@ -1,60 +1,44 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  OnInit,
-  effect,
+  computed,
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Member, Task } from '../../models';
 import { MockServerService } from '../../services/mock-server.service';
 
 @Component({
   selector: 'app-reports',
   imports: [FormsModule],
   templateUrl: './reports.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ReportsComponent implements OnInit {
+export class ReportsComponent {
   server = inject(MockServerService);
-  tasks: Task[] = [];
-  members: Member[] = [];
+  tasks = toSignal(this.server.getTasks());
+  members = toSignal(this.server.getMembers());
   weeks = signal(4);
   weeklyHours = signal(32);
-  plannedCapacity = signal(128);
-  loading = true;
+  plannedCapacity = computed(() => this.weeks() * this.weeklyHours());
+  loading = computed(() => !this.tasks() || !this.members());
 
   constructor() {
-    effect(() => this.plannedCapacity.set(this.weeks() * this.weeklyHours()));
-  }
-
-  ngOnInit(): void {
-    this.server.getTasks().subscribe((tasks) => {
-      this.tasks = tasks;
-      this.loading = false;
-    });
-    this.server.getMembers().subscribe((members) => (this.members = members));
     this.server
       .getPreferences()
+      .pipe(takeUntilDestroyed())
       .subscribe((preferences) =>
         this.weeklyHours.set(preferences.weeklyHours),
       );
   }
 
-  buildRows(): {
-    id: number;
-    name: string;
-    done: number;
-    total: number;
-    hours: number;
-    completion: number;
-  }[] {
-    return this.members
+  rows = computed(() => {
+    return (this.members() ?? [])
       .map((member) => {
-        const tasks = this.tasks
-          .filter((task) => task.memberId === member.id)
-          .sort((a, b) => b.estimate - a.estimate);
+        const tasks = (this.tasks() ?? []).filter(
+          (task) => task.memberId === member.id,
+        );
         const done = tasks.filter((task) => task.status === 'done').length;
         return {
           id: member.id,
@@ -68,20 +52,16 @@ export class ReportsComponent implements OnInit {
         };
       })
       .sort((a, b) => b.hours - a.hours);
-  }
+  });
 
-  getTotalHours(): number {
-    return this.buildRows().reduce((total, row) => total + row.hours, 0);
-  }
+  totalHours = computed(() =>
+    this.rows().reduce((total, row) => total + row.hours, 0),
+  );
 
-  buildProjects(): {
-    name: string;
-    total: number;
-    done: number;
-    progress: number;
-  }[] {
-    return [...new Set(this.tasks.map((task) => task.project))].map((name) => {
-      const tasks = this.tasks.filter((task) => task.project === name);
+  projects = computed(() => {
+    const allTasks = this.tasks() ?? [];
+    return [...new Set(allTasks.map((task) => task.project))].map((name) => {
+      const tasks = allTasks.filter((task) => task.project === name);
       const done = tasks.filter((task) => task.status === 'done').length;
       return {
         name,
@@ -90,5 +70,5 @@ export class ReportsComponent implements OnInit {
         progress: Math.round((done / tasks.length) * 100),
       };
     });
-  }
+  });
 }

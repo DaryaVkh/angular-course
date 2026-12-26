@@ -19,18 +19,18 @@
         ((tasks | workload: member.id) / member.capacity) * 100
       "></span>
   </div>
-  <button class="button full-width" type="button" (click)="editing = !editing">
+  <button class="button full-width" type="button" (click)="toggleEditing()">
     {{ editing ? 'Закрыть' : 'Редактировать' }}
   </button>
   @if (editing) {
     <div class="member-editor">
       <label>
         Имя
-        <input [(ngModel)]="member.name" maxlength="80" />
+        <input [(ngModel)]="editName" maxlength="80" />
       </label>
       <label>
         Роль
-        <input [(ngModel)]="member.role" maxlength="80" />
+        <input [(ngModel)]="editRole" maxlength="80" />
       </label>
       <label>
         Личная заметка
@@ -40,12 +40,12 @@
         class="button primary"
         type="button"
         (click)="save()"
-        [disabled]="saving || !member.name.trim() || !member.role.trim()">
-        {{ saving ? 'Сохраняем…' : 'Сохранить профиль' }}
+        [disabled]="saving() || !editName.trim() || !editRole.trim()">
+        {{ saving() ? 'Сохраняем…' : 'Сохранить профиль' }}
       </button>
     </div>
   }
-  @if (message) {
-    <p class="feedback" role="status">{{ message }}</p>
+  @if (message()) {
+    <p class="feedback" role="status">{{ message() }}</p>
   }
 </article>
