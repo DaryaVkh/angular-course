@@ -7,54 +7,55 @@
     </h1>
     <p>Здесь большие планы превращаются в понятные шаги.</p>
   </div>
-  <span class="count-chip">{{ tasks.length }} задач</span>
+  <span class="count-chip">{{ tasks().length }} задач</span>
 </section>
 <section class="panel quick-create">
-  <app-task-create [members]="members" />
+  <app-task-create [members]="members()" />
 </section>
 <section class="panel">
   <div class="toolbar">
     <label class="search grow">
       <span class="sr-only">Поиск задач</span>
-      <input [(ngModel)]="query" placeholder="Найти задачу или проект…" />
+      <input
+        [ngModel]="query()"
+        (ngModelChange)="query.set($event)"
+        placeholder="Найти задачу или проект…"
+      />
     </label>
     <label>
       <span class="sr-only">Фильтр по статусу</span>
-      <select [(ngModel)]="status">
+      <select [ngModel]="status()" (ngModelChange)="status.set($event)">
         <option value="all">Все статусы</option>
         <option value="backlog">В планах</option>
         <option value="progress">В работе</option>
         <option value="done">Готово</option>
       </select>
     </label>
-    <button
-      class="button"
-      type="button"
-      (click)="reverse()"
-      [disabled]="busy || loading">
+    <button class="button" type="button" (click)="reverse()" [disabled]="busy() || loading()">
       ↕ Обратный порядок
     </button>
   </div>
-  @if (message) {
-    <p role="status" class="feedback">{{ message }}</p>
+  @if (message()) {
+  <p role="status" class="feedback">{{ message() }}</p>
   }
-  @if (loading) {
-    <p class="loading" role="status">Загружаем задачи…</p>
+  @if (loading()) {
+  <p class="loading" role="status">Загружаем задачи…</p>
   } @else {
-    <div class="task-list">
-      @for (task of tasks | taskFilter: query : status; track $index) {
-        <app-task-row
-          [task]="task"
-          [members]="members"
-          (statusChanged)="changeStatus(task, $event)"
-          (removed)="remove(task)" />
-      } @empty {
-        <div class="empty-state">
-          <span>☑</span>
-          <h2>Пока ничего</h2>
-          <p>Попробуйте другой фильтр или добавьте первую задачу.</p>
-        </div>
-      }
+  <div class="task-list">
+    @for (task of tasks() | taskFilter: query() : status(); track task.id) {
+    <app-task-row
+      [task]="task"
+      [members]="members()"
+      (statusChanged)="changeStatus(task, $event)"
+      (priorityChanged)="changePriority(task, $event)"
+      (removed)="remove(task)" />
+    } @empty {
+    <div class="empty-state">
+      <span>☑</span>
+      <h2>Пока ничего</h2>
+      <p>Попробуйте другой фильтр или добавьте первую задачу.</p>
     </div>
+    }
+  </div>
   }
 </section>
