@@ -1,9 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
-  Input,
-  Output,
+  computed,
+  input,
+  output,
+  signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Member, PRIORITY_LABELS, Task, TaskStatus } from '../../models';
@@ -12,25 +13,25 @@ import { Member, PRIORITY_LABELS, Task, TaskStatus } from '../../models';
   selector: 'app-task-row',
   imports: [FormsModule],
   templateUrl: './task-row.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaskRowComponent {
-  @Input({ required: true }) task!: Task;
-  @Input() members: Member[] = [];
-  @Output() statusChanged = new EventEmitter<TaskStatus>();
-  @Output() removed = new EventEmitter<void>();
-  priorities = PRIORITY_LABELS;
-  expanded = false;
-  note = '';
+  readonly task = input.required<Task>();
+  readonly members = input<Member[]>([]);
+  readonly statusChanged = output<TaskStatus>();
+  readonly removed = output<void>();
+  readonly priorityChanged = output<Task['priority']>();
+  readonly priorities = PRIORITY_LABELS;
+  readonly expanded = signal(false);
+  readonly note = signal('');
 
-  memberName(): string {
-    return (
-      this.members.find((member) => member.id === this.task.memberId)?.name ??
-      '—'
-    );
-  }
+  memberName = computed(() =>
+    this.members().find((member) => member.id === this.task().memberId)?.name ??
+    '—'
+  );
 
   togglePriority(): void {
-    this.task.priority = this.task.priority === 'high' ? 'normal' : 'high';
+    const next = this.task().priority === 'high' ? 'normal' : 'high';
+    this.priorityChanged.emit(next);
   }
 }
