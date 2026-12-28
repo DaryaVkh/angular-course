@@ -31,7 +31,9 @@ export class TaskRowComponent {
   );
 
   togglePriority(): void {
-    const next = this.task().priority === 'high' ? 'normal' : 'high';
+    const order: Task['priority'][] = ['low', 'normal', 'high'];
+    const current = this.task().priority;
+    const next = order[(order.indexOf(current) + 1) % order.length];
     this.priorityChanged.emit(next);
   }
 }
