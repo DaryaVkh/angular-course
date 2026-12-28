@@ -1,8 +1,4 @@
-import {
-  Component,
-  inject,
-  OnInit,
-} from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import {
   NavigationEnd,
   Router,
@@ -10,7 +6,7 @@ import {
   RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
-import { MockServerService } from './services/mock-server.service';
+import { PreferencesService } from './preferences/preferences.service';
 import { NoticesService } from './notices/notices.service';
 
 @Component({
@@ -19,8 +15,8 @@ import { NoticesService } from './notices/notices.service';
   templateUrl: './app.component.html',
 })
 export class AppComponent implements OnInit {
-  server = inject(MockServerService);
-  noticesService = inject(NoticesService)
+  preferencesService = inject(PreferencesService);
+  noticesService = inject(NoticesService);
 
   router = inject(Router);
   teamName = '';
@@ -37,7 +33,7 @@ export class AppComponent implements OnInit {
   ];
 
   ngOnInit(): void {
-    this.server.getPreferences().subscribe((preferences) => {
+    this.preferencesService.getPreferences().subscribe((preferences) => {
       this.teamName = preferences.teamName;
       this.displayName = preferences.displayName;
     });

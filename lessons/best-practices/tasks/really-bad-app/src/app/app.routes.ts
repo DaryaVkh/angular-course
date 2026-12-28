@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
 import { NotificationsComponent } from './notices/notifications/notifications.component';
 import { ReportsComponent } from './components/reports/reports.component';
-import { SettingsComponent } from './components/settings/settings.component';
+import { SettingsComponent } from './preferences/settings/settings.component';
 import { TeamPage } from './members/team-page/team-page';
 import { TasksPage } from './tasks/components/tasks-page/tasks-page';
 

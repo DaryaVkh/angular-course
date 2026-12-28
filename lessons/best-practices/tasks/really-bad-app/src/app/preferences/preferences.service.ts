@@ -1,11 +1,13 @@
 import { inject, Injectable } from '@angular/core';
-import { BehaviorSubject, defer, delay, map, Observable, timer } from 'rxjs';
-import { MOCK_PREFERENCES } from '../mocks';
-import { Preferences } from '../models';
+import { BehaviorSubject, delay, Observable } from 'rxjs';
 import { ActivitiesService } from '../activities/activities.service';
+import { MOCK_PREFERENCES } from './mocks';
+import { Preferences } from '../models';
+import { ApiService } from '../core/api.service';
 
 @Injectable({ providedIn: 'root' })
-export class MockServerService {
+export class PreferencesService {
+  api = inject(ApiService);
   activities = inject(ActivitiesService);
 
   preferences$ = new BehaviorSubject<Preferences>(
@@ -17,14 +19,10 @@ export class MockServerService {
   }
 
   savePreferences(preferences: Preferences): Observable<Preferences> {
-    return this.respond(() => {
+    return this.api.respond(() => {
       this.preferences$.next(preferences);
       this.activities.record('Настройки рабочего пространства сохранены');
       return preferences;
     });
-  }
-
-  private respond<T>(operation: () => T): Observable<T> {
-    return defer(() => timer(600).pipe(map(() => operation())));
   }
 }

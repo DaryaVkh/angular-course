@@ -1,27 +1,20 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  effect,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, effect, inject, OnInit, signal } from '@angular/core';
 import {
   FormControl,
   FormGroup,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { MockServerService } from '../../services/mock-server.service';
+import { PreferencesService } from '../preferences.service';
 
 @Component({
   selector: 'app-settings',
   imports: [ReactiveFormsModule],
   templateUrl: './settings.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class SettingsComponent implements OnInit {
-  server = inject(MockServerService);
+  preferencesService = inject(PreferencesService);
+
   form = new FormGroup({
     teamName: new FormControl('', {
       nonNullable: true,
@@ -37,6 +30,7 @@ export class SettingsComponent implements OnInit {
     }),
     digest: new FormControl(true, { nonNullable: true }),
   });
+
   teamName = signal('');
   weeklyHours = signal(32);
   previewName = signal('');
@@ -54,7 +48,7 @@ export class SettingsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.server.getPreferences().subscribe((preferences) => {
+    this.preferencesService.getPreferences().subscribe((preferences) => {
       this.form.patchValue(preferences);
       this.teamName.set(preferences.teamName);
       this.weeklyHours.set(preferences.weeklyHours);
@@ -86,7 +80,7 @@ export class SettingsComponent implements OnInit {
       return;
     }
     this.saving = true;
-    this.server.savePreferences(preferences).subscribe(() => {
+    this.preferencesService.savePreferences(preferences).subscribe(() => {
       this.saving = false;
       this.message = 'Настройки сохранены';
     });

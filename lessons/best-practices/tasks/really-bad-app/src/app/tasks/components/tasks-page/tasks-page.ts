@@ -1,6 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MockServerService } from '../../../services/mock-server.service';
 import { TaskFilterPipe } from '../../task-filter.pipe';
 import { Task, TaskStatus } from '../../tasks.model';
 import { TasksService } from '../../tasks.service';
@@ -22,7 +21,6 @@ import { MembersService } from '../../../members/members.service';
   templateUrl: './tasks-page.html',
 })
 export class TasksPage {
-  server = inject(MockServerService);
   tasksService = inject(TasksService);
   membersService = inject(MembersService);
 

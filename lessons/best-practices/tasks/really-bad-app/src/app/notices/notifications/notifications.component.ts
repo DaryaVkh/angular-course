@@ -2,7 +2,6 @@ import { AsyncPipe, DatePipe } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { interval } from 'rxjs';
-import { MockServerService } from '../../services/mock-server.service';
 import { Notice } from '../model';
 import { NoticesService } from '../notices.service';
 import { UnreadCountPipe } from '../unread-count.pipe';
@@ -20,7 +19,6 @@ import { VisibleNoticesPipe } from '../visible-notices.pipe';
   templateUrl: './notifications.component.html',
 })
 export class NotificationsComponent implements OnInit {
-  server = inject(MockServerService);
   noticesService = inject(NoticesService);
 
   notices$ = this.noticesService.getNotices();

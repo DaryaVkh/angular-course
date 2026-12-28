@@ -1,6 +1,5 @@
 import { Component, inject, input, linkedSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MockServerService } from '../../services/mock-server.service';
 import { MembersService } from '../members.service';
 import { Member } from '../model';
 
@@ -11,7 +10,6 @@ import { Member } from '../model';
 })
 export class MemberCardComponent {
   memberService = inject(MembersService);
-  server = inject(MockServerService);
 
   member = input.required<Member>();
   workload = input.required<number>();

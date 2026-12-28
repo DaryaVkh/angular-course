@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, delay, Observable } from 'rxjs';
-import { MOCK_ACTIVITY } from '../mocks';
 import { Activity } from '../models';
+import { MOCK_ACTIVITY } from './mocks';
 
 @Injectable({
   providedIn: 'root',
@@ -11,7 +11,7 @@ export class ActivitiesService {
 
   private nextActivityId = 4;
 
-  getActivity(): Observable<Activity[]> {
+  list(): Observable<Activity[]> {
     return this.activity$.pipe(delay(550));
   }
 

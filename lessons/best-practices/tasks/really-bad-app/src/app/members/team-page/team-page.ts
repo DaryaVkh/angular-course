@@ -1,7 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MembersService } from '../members.service';
-import { MockServerService } from '../../services/mock-server.service';
 import { TasksService } from '../../tasks/tasks.service';
 import { MemberCardComponent } from '../member-card/member-card.component';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -13,7 +12,6 @@ import { MemberFilterPipe } from '../member-filter.pipe';
   templateUrl: './team-page.html',
 })
 export class TeamPage {
-  server = inject(MockServerService);
   tasksService = inject(TasksService);
   membersService = inject(MembersService);
 
