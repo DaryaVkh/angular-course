@@ -62,8 +62,7 @@ export class MockServerService {
         priority: 'normal',
         estimate: 4,
       };
-      this.tasks$.value.unshift(task);
-      this.tasks$.next(this.tasks$.value);
+      this.tasks$.next([task, ...this.tasks$.value]);
       this.record(`Добавлена задача «${title}»`);
       return task;
     });
@@ -73,8 +72,11 @@ export class MockServerService {
     return this.respond(() => {
       const task = this.tasks$.value.find((item) => item.id === id);
       if (task) {
-        task.status = status;
-        this.tasks$.next(this.tasks$.value);
+        this.tasks$.next(
+          this.tasks$.value.map((item) =>
+            item.id === id ? { ...item, status } : item,
+          ),
+        );
         this.record(`Изменён статус задачи «${task.title}»`);
       }
     });
@@ -82,11 +84,9 @@ export class MockServerService {
 
   deleteTask(id: number): Observable<void> {
     return this.respond(() => {
-      const tasks = this.tasks$.value;
-      const index = tasks.findIndex((task) => task.id === id);
-      if (index >= 0) {
-        const [task] = tasks.splice(index, 1);
-        this.tasks$.next(tasks);
+      const task = this.tasks$.value.find((item) => item.id === id);
+      if (task) {
+        this.tasks$.next(this.tasks$.value.filter((item) => item.id !== id));
         this.record(`Удалена задача «${task.title}»`);
       }
     });
@@ -94,8 +94,7 @@ export class MockServerService {
 
   reverseTasks(): Observable<void> {
     return this.respond(() => {
-      this.tasks$.value.reverse();
-      this.tasks$.next(this.tasks$.value);
+      this.tasks$.next([...this.tasks$.value].reverse());
     });
   }
 
@@ -129,16 +128,20 @@ export class MockServerService {
 
   reverseMembers(): Observable<void> {
     return this.respond(() => {
-      this.members$.value.reverse();
-      this.members$.next(this.members$.value);
+      this.members$.next([...this.members$.value].reverse());
     });
   }
 
   markNoticeRead(id: number): Observable<void> {
     return this.respond(() => {
       const notice = this.notices$.value.find((item) => item.id === id);
-      if (notice) notice.read = true;
-      this.notices$.next(this.notices$.value);
+      if (notice) {
+        this.notices$.next(
+          this.notices$.value.map((item) =>
+            item.id === id ? { ...item, read: true } : item,
+          ),
+        );
+      }
     });
   }
 
@@ -152,17 +155,17 @@ export class MockServerService {
 
   sendTestNotice(): Observable<void> {
     return this.respond(() => {
-      this.notices$.value.unshift({
+      const notice: Notice = {
         id: this.nextNoticeId++,
         message: 'Вы получили новое тестовое уведомление',
         category: 'system',
         read: false,
         createdAt: new Date().toISOString(),
-      });
-      this.notices$.next(this.notices$.value);
+      };
+      this.notices$.next([notice, ...this.notices$.value]);
     });
   }
-
+  
   savePreferences(preferences: Preferences): Observable<Preferences> {
     return this.respond(() => {
       this.preferences$.next(preferences);
