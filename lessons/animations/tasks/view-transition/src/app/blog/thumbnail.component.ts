@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLinkWithHref } from '@angular/router';
 import { Post } from '../post.model';
 import { ThumbnailHeaderComponent } from './thumbnail-header.component';
@@ -8,17 +8,17 @@ import { ThumbnailHeaderComponent } from './thumbnail-header.component';
   selector: 'blog-thumbnail',
   imports: [NgOptimizedImage, ThumbnailHeaderComponent, RouterLinkWithHref],
   template: `
-    <a [routerLink]="['post', post().id]">
+    <a [routerLink]="['post', post().id]" (click)="selected.emit()">
       <img
         [ngSrc]="post().image"
         alt=""
         width="960"
         height="540"
-        class="rounded-t-3xl"
+        [class.vt-header-img]="active()"
         [priority]="post().id === '1'" />
       <h2 class="p-3 text-3xl">{{ post().title }}</h2>
       <p class="p-3">{{ post().description }}</p>
-      <thumbnail-header [date]="post().date" />
+      <thumbnail-header [date]="post().date" [active]="active()"/>
     </a>
   `,
   host: {
@@ -28,4 +28,6 @@ import { ThumbnailHeaderComponent } from './thumbnail-header.component';
 })
 export class ThumbnailComponent {
   post = input.required<Post>();
+  active = input(false);
+  selected = output<void>();
 }

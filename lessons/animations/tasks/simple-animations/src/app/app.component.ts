@@ -1,7 +1,29 @@
 import { Component } from '@angular/core';
+import { trigger, style, animate, transition, stagger, query } from '@angular/animations';
 
 @Component({
   imports: [],
+  animations: [
+    trigger('solidEnter', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'translateX(-24px)' }),
+        animate('500ms', style({ opacity: 1, transform: 'translateX(0)' }))
+      ]),
+    ]),
+    trigger('staggerEnter', [
+      transition(':enter', [
+        query('.list-item', [
+          style({ opacity: 0, transform: 'translateX(-24px)' }),
+          stagger(100, [
+            animate(
+              '400ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+              style({ opacity: 1, transform: 'translateX(0)' })
+            )
+          ])
+        ], { optional: true }),
+      ]),
+    ]),
+  ],
   selector: 'app-root',
   styles: `
     section {
@@ -18,7 +40,7 @@ import { Component } from '@angular/core';
   `,
   template: `
     <div class="mx-20 my-40 flex gap-5">
-      <section>
+      <section [@solidEnter]>
         <div>
           <h3>2008</h3>
           <p>
@@ -50,7 +72,7 @@ import { Component } from '@angular/core';
         </div>
       </section>
 
-      <section>
+      <section [@staggerEnter]>
         <div class="list-item">
           <span>Name:</span>
           <span>Samuel</span>
@@ -84,4 +106,4 @@ import { Component } from '@angular/core';
     </div>
   `,
 })
-export class AppComponent {}
+export class AppComponent { }

@@ -1,3 +1,28 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.vt-name        { view-transition-name: name; }
+.vt-date        { view-transition-name: date; }
+.vt-angular     { view-transition-name: angular-icon; }
+.vt-header-img  { view-transition-name: header-img; }
+.vt-avatar      { view-transition-name: avatar; }
+
+::view-transition-group(name),
+::view-transition-group(date),
+::view-transition-group(angular-icon),
+::view-transition-group(header-img),
+::view-transition-group(avatar) {
+  animation-duration: 1000ms;
+  animation-timing-function: ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.vt-header {
+  animation: fade-in 1000ms ease-in both;
+}
+
