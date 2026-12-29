@@ -14,7 +14,7 @@ export class NoticesService {
 
   private nextNoticeId = 6;
 
-  getNotices(): Observable<Notice[]> {
+  list(): Observable<Notice[]> {
     return this.notices$.pipe(delay(450));
   }
 
@@ -28,7 +28,7 @@ export class NoticesService {
     });
   }
 
-  deleteNotice(id: number): Observable<void> {
+  delete(id: number): Observable<void> {
     return this.api.respond(() => {
       this.notices$.next(
         this.notices$.value.filter((notice) => notice.id !== id),
@@ -36,7 +36,7 @@ export class NoticesService {
     });
   }
 
-  sendTestNotice(): Observable<void> {
+  sendTest(): Observable<void> {
     return this.api.respond(() => {
       const testNotice: Notice = {
         id: this.nextNoticeId++,

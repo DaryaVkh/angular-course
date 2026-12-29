@@ -19,33 +19,40 @@
         (workload() / member().capacity) * 100
       "></span>
   </div>
-  <button class="button full-width" type="button" (click)="editing = !editing">
-    {{ editing ? 'Закрыть' : 'Редактировать' }}
+  <button
+    class="button full-width"
+    type="button"
+    [disabled]="saving()"
+    (click)="toggleEditor()">
+    {{ editing() ? 'Закрыть' : 'Редактировать' }}
   </button>
-  @if (editing) {
+  @if (editing()) {
     <div class="member-editor">
       <label>
         Имя
-        <input [(ngModel)]="memberDraft().name" maxlength="80"/>
+        <input [disabled]="saving()" [(ngModel)]="name" maxlength="80" />
       </label>
       <label>
         Роль
-        <input [(ngModel)]="memberDraft().role" maxlength="80"/>
+        <input [disabled]="saving()" [(ngModel)]="role" maxlength="80" />
       </label>
       <label>
         Личная заметка
-        <input [(ngModel)]="note" placeholder="Например: созвон по средам"/>
+        <input
+          [disabled]="saving()"
+          [(ngModel)]="note"
+          placeholder="Например: созвон по средам" />
       </label>
       <button
         class="button primary"
         type="button"
         (click)="save()"
-        [disabled]="saving || !memberDraft().name.trim() || !memberDraft().role.trim()">
-        {{ saving ? 'Сохраняем…' : 'Сохранить профиль' }}
+        [disabled]="saving() || !name().trim() || !role().trim()">
+        {{ saving() ? 'Сохраняем…' : 'Сохранить профиль' }}
       </button>
     </div>
   }
-  @if (message) {
-    <p class="feedback" role="status">{{ message }}</p>
+  @if (message()) {
+    <p class="feedback" role="status">{{ message() }}</p>
   }
 </article>

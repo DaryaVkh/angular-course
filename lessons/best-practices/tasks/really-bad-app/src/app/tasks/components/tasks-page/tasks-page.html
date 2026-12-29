@@ -33,13 +33,13 @@
       class="button"
       type="button"
       (click)="reverse()"
-      [disabled]="busy || !tasks">
+      [disabled]="busy() || !tasks">
       ↕ Обратный порядок
     </button>
   </div>
 
-  @if (message) {
-    <p role="status" class="feedback">{{ message }}</p>
+  @if (message()) {
+    <p role="status" class="feedback">{{ message() }}</p>
   }
   @if (!tasks) {
     <p class="loading" role="status">Загружаем задачи…</p>

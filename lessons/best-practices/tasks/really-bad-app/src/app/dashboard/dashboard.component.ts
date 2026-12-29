@@ -1,16 +1,22 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { interval, map } from 'rxjs';
-import { MembersService } from '../members/members.service';
-import { STATUS_LABELS } from '../tasks/tasks.model';
 import { ActivitiesService } from '../activities/activities.service';
-import { TasksService } from '../tasks/tasks.service';
+import { MembersService } from '../members/members.service';
 import { TaskCreateComponent } from '../tasks/components/task-create/task-create.component';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { STATUS_LABELS } from '../tasks/tasks.model';
+import { TasksService } from '../tasks/tasks.service';
 
 @Component({
   selector: 'app-dashboard',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, RouterLink, TaskCreateComponent],
   templateUrl: './dashboard.component.html',
 })
@@ -22,6 +28,10 @@ export class DashboardComponent {
   tasks = toSignal(this.tasksService.list());
   members = toSignal(this.membersService.list());
   activities = toSignal(this.activitiesService.list());
+  recentActivities = computed(() => this.activities()?.slice(0, 5));
+  memberNames = computed(
+    () => new Map(this.members()?.map((member) => [member.id, member.name])),
+  );
 
   statuses = STATUS_LABELS;
   now = toSignal(interval(1000).pipe(map(() => new Date())), {
@@ -72,10 +82,4 @@ export class DashboardComponent {
       )
       .slice(0, 5);
   });
-
-  memberName(id: number): string {
-    return (
-      this.members()?.find((member) => member.id === id)?.name ?? 'Загрузка…'
-    );
-  }
 }

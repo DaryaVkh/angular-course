@@ -1,13 +1,21 @@
-import { Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { MembersService } from '../members.service';
+import { finalize } from 'rxjs';
 import { TasksService } from '../../tasks/tasks.service';
 import { MemberCardComponent } from '../member-card/member-card.component';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { MemberFilterPipe } from '../member-filter.pipe';
+import { MembersService } from '../members.service';
 
 @Component({
   selector: 'app-team-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, MemberCardComponent, MemberFilterPipe],
   templateUrl: './team-page.html',
 })
@@ -23,32 +31,42 @@ export class TeamPage {
         const member = item.memberId;
         const memberEstimate = map.get(member) ?? 0;
         return map.set(member, memberEstimate + item.estimate);
-      }, new Map()),
+      }, new Map<number, number>()),
   );
 
   members = toSignal(this.membersService.list());
 
-  name = '';
-  role = '';
-  query = '';
-  loading = computed(() => !this.members());
-  saving = false;
-  reordering = false;
+  protected readonly name = signal('');
+  protected readonly role = signal('');
+  protected readonly saving = signal(false);
+  protected readonly reordering = signal(false);
+  protected readonly error = signal('');
+  protected query = '';
 
-  add(): void {
-    if (!this.name.trim() || !this.role.trim() || this.saving) return;
-    this.saving = true;
+  protected add(): void {
+    const name = this.name().trim();
+    const role = this.role().trim();
+    if (!name || !role || this.saving()) return;
+
+    this.saving.set(true);
+    this.error.set('');
     this.membersService
-      .add(this.name.trim(), this.role.trim())
-      .subscribe(() => {
-        this.name = '';
-        this.role = '';
-        this.saving = false;
+      .add(name, role)
+      .pipe(finalize(() => this.saving.set(false)))
+      .subscribe({
+        next: () => {
+          this.name.set('');
+          this.role.set('');
+        },
+        error: () => this.error.set('Не удалось добавить участника'),
       });
   }
 
-  reverse(): void {
-    this.reordering = true;
-    this.membersService.reverse().subscribe(() => (this.reordering = false));
+  protected reverse(): void {
+    this.reordering.set(true);
+    this.membersService
+      .reverse()
+      .pipe(finalize(() => this.reordering.set(false)))
+      .subscribe();
   }
 }

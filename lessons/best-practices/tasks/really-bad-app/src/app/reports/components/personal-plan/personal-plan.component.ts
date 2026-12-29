@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   computed,
   input,
@@ -9,6 +10,7 @@ import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-personal-plan',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule],
   template: `
     <section class="panel">
@@ -30,11 +32,15 @@ import { FormsModule } from '@angular/forms';
             type="number"
             min="1"
             max="80"
-            [ngModel]="weeklyHours()"
-            (ngModelChange)="weeklyHours.set($event || 1)" />
+            required
+            [(ngModel)]="weeklyHours" />
         </label>
         <span>=</span>
-        <strong>{{ plannedCapacity() }} ч</strong>
+        @if (plannedCapacity() !== null) {
+          <strong>{{ plannedCapacity() }} ч</strong>
+        } @else {
+          <span class="form-error" role="alert">Укажите от 1 до 80 часов</span>
+        }
       </div>
     </section>
   `,
@@ -42,10 +48,13 @@ import { FormsModule } from '@angular/forms';
 export class PersonalPlanComponent {
   readonly initialWeeklyHours = input.required<number>();
   protected readonly weeks = signal(4);
-  protected readonly weeklyHours = linkedSignal(() =>
+  protected readonly weeklyHours = linkedSignal<number | null>(() =>
     this.initialWeeklyHours(),
   );
-  protected readonly plannedCapacity = computed(
-    () => this.weeks() * this.weeklyHours(),
-  );
+  protected readonly plannedCapacity = computed(() => {
+    const hours = this.weeklyHours();
+    return hours !== null && hours >= 1 && hours <= 80
+      ? this.weeks() * hours
+      : null;
+  });
 }

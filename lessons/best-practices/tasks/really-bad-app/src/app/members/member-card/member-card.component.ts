@@ -1,38 +1,64 @@
-import { Component, inject, input, linkedSignal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  input,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs';
 import { MembersService } from '../members.service';
 import { Member } from '../model';
 
 @Component({
   selector: 'app-member-card',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule],
   templateUrl: './member-card.component.html',
 })
-export class MemberCardComponent {
-  memberService = inject(MembersService);
+export class MemberCardComponent implements OnInit {
+  private readonly memberService = inject(MembersService);
 
-  member = input.required<Member>();
-  workload = input.required<number>();
+  readonly member = input.required<Member>();
+  readonly workload = input.required<number>();
 
-  memberDraft = linkedSignal(() => ({ ...this.member() }));
+  name = signal('');
+  role = signal('');
+  editing = signal(false);
+  saving = signal(false);
+  message = signal('');
 
-  editing = false;
   note = '';
-  saving = false;
-  message = '';
 
-  save(): void {
-    if (
-      !this.memberDraft().name.trim() ||
-      !this.memberDraft().role.trim() ||
-      this.saving
-    )
-      return;
-    this.saving = true;
-    this.memberService.edit(this.memberDraft()).subscribe(() => {
-      this.saving = false;
-      this.editing = false;
-      this.message = 'Профиль сохранён';
-    });
+  ngOnInit(): void {
+    this.name.set(this.member().name);
+    this.role.set(this.member().role);
+  }
+
+  protected toggleEditor(): void {
+    this.message.set('');
+    this.editing.update((editing) => !editing);
+  }
+
+  protected save(): void {
+    const name = this.name().trim();
+    const role = this.role().trim();
+    if (!name || !role || this.saving()) return;
+
+    this.saving.set(true);
+    this.message.set('');
+    this.memberService
+      .edit({ ...this.member(), name, role })
+      .pipe(finalize(() => this.saving.set(false)))
+      .subscribe({
+        next: () => {
+          this.name.set(name);
+          this.role.set(role);
+          this.editing.set(false);
+          this.message.set('Профиль сохранён');
+        },
+        error: () => this.message.set('Не удалось сохранить профиль'),
+      });
   }
 }

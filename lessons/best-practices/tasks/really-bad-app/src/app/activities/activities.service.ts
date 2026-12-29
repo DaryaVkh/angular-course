@@ -16,11 +16,11 @@ export class ActivitiesService {
   }
 
   record(message: string): void {
-    this.activity$.value.unshift({
+    const activity: Activity = {
       id: this.nextActivityId++,
       message,
       createdAt: new Date().toISOString(),
-    });
-    this.activity$.next(this.activity$.value);
+    };
+    this.activity$.next([activity, ...this.activity$.value]);
   }
 }

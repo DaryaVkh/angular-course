@@ -1,9 +1,16 @@
-import { Component, input, linkedSignal, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  linkedSignal,
+  output,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Priority, PRIORITY_LABELS, Task, TaskStatus } from '../../tasks.model';
 
 @Component({
   selector: 'app-task-row',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule],
   templateUrl: './task-row.component.html',
 })

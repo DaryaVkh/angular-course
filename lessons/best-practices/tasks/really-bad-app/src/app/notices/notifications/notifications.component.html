@@ -1,4 +1,4 @@
-@let notices = notices$ | async;
+@let noticesList = notices();
 
 <section class="page-heading">
   <div>
@@ -13,49 +13,43 @@
     class="button primary"
     type="button"
     (click)="send()"
-    [disabled]="sending">
-    {{ sending ? 'Отправляем…' : '+ Тестовое уведомление' }}
+    [disabled]="sending()">
+    {{ sending() ? 'Отправляем…' : '+ Тестовое уведомление' }}
   </button>
 </section>
 <section class="panel">
   <div class="panel-heading">
     <h2>
       Входящие
-      <span class="pill violet">{{ notices ?? [] | unreadCount }}</span>
+      <span class="pill violet">{{ noticesList ?? [] | unreadCount }}</span>
     </h2>
     <label class="checkbox-label">
       <input type="checkbox" [(ngModel)]="onlyUnread"/>
       Только непрочитанные
     </label>
   </div>
-  @if (!notices) {
+  @if (!noticesList) {
     <p class="loading" role="status">Проверяем входящие…</p>
   } @else {
-    @for (notice of notices | visibleNotices : onlyUnread; track notice.id) {
+    @for (notice of noticesList | visibleNotices : onlyUnread();
+      track notice.id) {
+      @let category = categories[notice.category];
       <article class="notice-row" [class.unread]="!notice.read">
-        <span class="notice-icon">
-          {{
-            notice.category === 'task'
-              ? '☑'
-              : notice.category === 'team'
-                ? '♧'
-                : '◇'
-          }}
-        </span>
+        <span class="notice-icon">{{ category.icon }}</span>
         <div class="grow">
-          <span class="eyebrow">{{ categories[notice.category] }}</span>
+          <span class="eyebrow">{{ category.label }}</span>
           <h3>{{ notice.message }}</h3>
           <small>{{ notice.createdAt | date: 'dd.MM.yyyy · HH:mm' }}</small>
         </div>
         @if (!notice.read) {
-          <button class="button small" type="button" (click)="read(notice)">
+          <button class="button small" type="button" (click)="read(notice.id)">
             Прочитано
           </button>
         }
         <button
           class="icon-button"
           type="button"
-          (click)="remove(notice)"
+          (click)="remove(notice.id)"
           [attr.aria-label]="'Удалить уведомление: ' + notice.message">
           ×
         </button>
@@ -69,6 +63,6 @@
     }
   }
   <p class="muted checked-at">
-    Последняя проверка: {{ lastChecked | date: 'HH:mm:ss' }}
+    Последняя проверка: {{ lastChecked() | date: 'HH:mm:ss' }}
   </p>
 </section>

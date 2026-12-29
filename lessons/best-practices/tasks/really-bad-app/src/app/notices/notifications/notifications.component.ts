@@ -1,49 +1,57 @@
-import { AsyncPipe, DatePipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { interval } from 'rxjs';
-import { Notice } from '../model';
+import { finalize, interval, map } from 'rxjs';
 import { NoticesService } from '../notices.service';
 import { UnreadCountPipe } from '../unread-count.pipe';
 import { VisibleNoticesPipe } from '../visible-notices.pipe';
 
 @Component({
   selector: 'app-notifications',
-  imports: [
-    DatePipe,
-    FormsModule,
-    AsyncPipe,
-    VisibleNoticesPipe,
-    UnreadCountPipe,
-  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DatePipe, FormsModule, VisibleNoticesPipe, UnreadCountPipe],
   templateUrl: './notifications.component.html',
 })
-export class NotificationsComponent implements OnInit {
-  noticesService = inject(NoticesService);
+export class NotificationsComponent {
+  private readonly noticesService = inject(NoticesService);
 
-  notices$ = this.noticesService.getNotices();
+  protected readonly notices = toSignal(this.noticesService.list());
+  protected readonly onlyUnread = signal(false);
+  protected readonly sending = signal(false);
+  protected readonly lastChecked = toSignal(
+    interval(2000).pipe(map(() => new Date())),
+    {
+      initialValue: new Date(),
+    },
+  );
 
-  onlyUnread = false;
-  sending = false;
-  lastChecked = new Date();
-  categories = { task: 'Задачи', team: 'Команда', system: 'Пространство' };
+  protected readonly categories = {
+    task: { label: 'Задачи', icon: '☑' },
+    team: { label: 'Команда', icon: '♧' },
+    system: { label: 'Пространство', icon: '◇' },
+  };
 
-  ngOnInit(): void {
-    interval(2000).subscribe(() => (this.lastChecked = new Date()));
+  protected read(id: number): void {
+    this.noticesService.markNoticeRead(id).subscribe();
   }
 
-  read(notice: Notice): void {
-    this.noticesService.markNoticeRead(notice.id).subscribe(() => {});
+  protected remove(id: number): void {
+    this.noticesService.delete(id).subscribe();
   }
 
-  remove(notice: Notice): void {
-    this.noticesService.deleteNotice(notice.id).subscribe(() => {});
-  }
+  protected send(): void {
+    if (this.sending()) return;
 
-  send(): void {
-    this.sending = true;
+    this.sending.set(true);
     this.noticesService
-      .sendTestNotice()
-      .subscribe(() => (this.sending = false));
+      .sendTest()
+      .pipe(finalize(() => this.sending.set(false)))
+      .subscribe();
   }
 }

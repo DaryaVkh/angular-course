@@ -1,16 +1,24 @@
-import { Component, computed, inject } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs';
+import { MembersService } from '../../../members/members.service';
 import { TaskFilterPipe } from '../../task-filter.pipe';
 import { Priority, Task, TaskStatus } from '../../tasks.model';
 import { TasksService } from '../../tasks.service';
 import { TaskCreateComponent } from '../task-create/task-create.component';
 import { TaskRowComponent } from '../task-row/task-row.component';
-import { AsyncPipe } from '@angular/common';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { MembersService } from '../../../members/members.service';
 
 @Component({
   selector: 'app-tasks-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
     TaskFilterPipe,
@@ -33,29 +41,32 @@ export class TasksPage {
 
   query = '';
   status = 'all';
-  busy = false;
-  message = '';
+  readonly busy = signal(false);
+  readonly message = signal('');
 
   changeStatus(task: Task, status: TaskStatus): void {
     this.tasksService
       .setTaskStatus(task.id, status)
-      .subscribe(() => (this.message = 'Статус обновлён'));
+      .subscribe(() => this.message.set('Статус обновлён'));
   }
 
   changePriority(task: Task, priority: Priority): void {
     this.tasksService
       .setTaskPriority(task.id, priority)
-      .subscribe(() => (this.message = 'Приоритет обновлён'));
+      .subscribe(() => this.message.set('Приоритет обновлён'));
   }
 
   remove(task: Task): void {
     this.tasksService
       .deleteTask(task.id)
-      .subscribe(() => (this.message = 'Задача удалена'));
+      .subscribe(() => this.message.set('Задача удалена'));
   }
 
   reverse(): void {
-    this.busy = true;
-    this.tasksService.reverseTasks().subscribe(() => (this.busy = false));
+    this.busy.set(true);
+    this.tasksService
+      .reverseTasks()
+      .pipe(finalize(() => this.busy.set(false)))
+      .subscribe();
   }
 }

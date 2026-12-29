@@ -1,8 +1,14 @@
-import { Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from '@angular/core';
 import { MemberRow } from '../../reports.model';
 
 @Component({
   selector: 'tr[app-member-row]',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <td>
       <strong>{{ memberRow().name }}</strong>

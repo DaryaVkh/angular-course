@@ -1,8 +1,14 @@
-import { Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from '@angular/core';
 import { Project } from '../../reports.model';
 
 @Component({
   selector: 'app-project-card',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="project-card">
       <span class="project-icon">↗</span>

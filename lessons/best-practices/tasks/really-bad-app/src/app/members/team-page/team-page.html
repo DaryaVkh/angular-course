@@ -20,6 +20,7 @@
         name="name"
         [(ngModel)]="name"
         placeholder="Имя и фамилия"
+        [disabled]="saving()"
         required
         maxlength="80"/>
     </label>
@@ -29,16 +30,20 @@
         name="role"
         [(ngModel)]="role"
         placeholder="Чем занимается участник"
+        [disabled]="saving()"
         required
         maxlength="80"/>
     </label>
     <button
       class="button primary"
       type="submit"
-      [disabled]="saving || !name.trim() || !role.trim()">
-      {{ saving ? 'Добавляем…' : '+ Добавить участника' }}
+      [disabled]="saving() || !name().trim() || !role().trim()">
+      {{ saving() ? 'Добавляем…' : '+ Добавить участника' }}
     </button>
   </form>
+  @if (error()) {
+    <p class="form-error" role="alert">{{ error() }}</p>
+  }
 </section>
 <div class="toolbar">
   <label class="search grow">
@@ -49,7 +54,7 @@
     class="button"
     type="button"
     (click)="reverse()"
-    [disabled]="reordering || loading()">
+    [disabled]="reordering() || !membersList">
     ↕ Обратный порядок
   </button>
 </div>
