@@ -32,9 +32,13 @@ export class FeedbackFormComponent {
   });
 
   submitForm(): void {
+    if (this.feedbackForm.invalid) {
+      return;
+    }
+
     this.feedBackSubmit.emit({
       ...this.feedbackForm.value,
-      rating: this.feedbackForm.controls.rating.value?.toString() ?? '',
+      rating: this.feedbackForm.value.rating?.toString() ?? '',
     });
 
     this.feedbackForm.reset();
