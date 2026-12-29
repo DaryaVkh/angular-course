@@ -1,14 +1,22 @@
-import {Component} from '@angular/core';
-import {FormsModule, NgForm} from '@angular/forms';
+import { Component } from '@angular/core';
+import { FormsModule, NgForm } from '@angular/forms';
+
+type Workshop = 'pottery' | 'watercolor' | 'printmaking';
 
 type RegisterDTO = {
   contacts: {
     email: string;
     name: string;
   };
-  workshop: 'pottery' | 'watercolor' | 'printmaking';
+  workshop: Workshop;
   termsAccepted: boolean;
 };
+
+const WORKSHOP_LABELS = {
+  pottery: 'Керамика',
+  watercolor: 'Акварель',
+  printmaking: 'Линогравюра',
+} as const satisfies Record<Workshop, string>;
 
 @Component({
   selector: 'app-root',
@@ -17,6 +25,7 @@ type RegisterDTO = {
 })
 export class AppComponent {
   protected submitted = false;
+  protected readonly WORKSHOP_LABELS = WORKSHOP_LABELS;
 
   registration: RegisterDTO | null = null;
 
@@ -27,9 +36,13 @@ export class AppComponent {
     },
     workshop: '',
     termsAccepted: false,
-  }
+  };
 
   protected submit(form: NgForm): void {
+    if (form.invalid) {
+      return;
+    }
+
     this.submitted = true;
     this.registration = form.value;
   }

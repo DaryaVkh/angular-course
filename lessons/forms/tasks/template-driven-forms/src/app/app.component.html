@@ -2,14 +2,14 @@
   <h1>Запись на мастер-класс</h1>
   <p>Оставьте контакты и выберите занятие.</p>
 
-  <form #registerForm=ngForm (ngSubmit)="submit(registerForm)" (reset)="submitted = false">
+  <form #registerForm="ngForm" (ngSubmit)="submit(registerForm)" (reset)="submitted = false">
     <fieldset ngModelGroup="contacts">
       <legend>Контакты</legend>
 
       <label for="name">Имя</label>
-      <input id="name" name="name" [(ngModel)]="model.contacts.name" required minlength="2" #nameField=ngModel/>
+      <input id="name" name="name" [(ngModel)]="model.contacts.name" required minlength="2" #nameField="ngModel"/>
 
-      @if (nameField.invalid && (nameField.dirty || nameField.touched)) {
+      @if (nameField.invalid && nameField.touched) {
         <p class="error">Введите корректное имя</p>
       }
 
@@ -24,31 +24,31 @@
       />
 
 
-      @if (emailField.invalid && (emailField.dirty || emailField.touched)) {
+      @if (emailField.invalid && emailField.touched) {
         <p class="error">Введите корректный email</p>
       }
     </fieldset>
 
     <label for="workshop">Мастер-класс</label>
-    <select id="workshop" name="workshop" [(ngModel)]="model.workshop" required minlength="1" #workshopField=ngModel>
+    <select id="workshop" name="workshop" [(ngModel)]="model.workshop" required minlength="1" #workshopField="ngModel">
       <option value="">Выберите занятие</option>
       <option value="pottery">Керамика</option>
       <option value="watercolor">Акварель</option>
       <option value="printmaking">Линогравюра</option>
     </select>
 
-    @if (workshopField.invalid && (workshopField.dirty || workshopField.touched)) {
+    @if (workshopField.invalid && workshopField.touched) {
       <p class="error">Выберите тип мастер класса</p>
     }
 
     <label class="checkbox">
       <input type="checkbox" name="termsAccepted" [(ngModel)]="model.termsAccepted" required/>
-      Подтверждаю запись
+      Подтверждаю запись (обязательно)
     </label>
 
     <div class="actions">
       <button type="submit" [disabled]="registerForm.invalid">Записаться</button>
-      <button type="reset" (click)="registerForm.reset()">Очистить</button>
+      <button type="reset">Очистить</button>
     </div>
   </form>
 
@@ -56,16 +56,16 @@
     <p role="status">Заявка принята.</p>
     <dl>
       <dt>Имя</dt>
-      <dd>{{ this.registration!.contacts.name }}</dd>
+      <dd>{{ registration!.contacts.name }}</dd>
 
       <dt>Email</dt>
-      <dd>{{ this.registration!.contacts.email }}</dd>
+      <dd>{{ registration!.contacts.email }}</dd>
 
       <dt>Тип мастер-класса</dt>
-      <dd>{{ this.registration!.workshop }}</dd>
+      <dd>{{ WORKSHOP_LABELS[registration!.workshop] }}</dd>
 
       <dt>Подтверждение</dt>
-      <dd>{{ this.registration!.termsAccepted ? 'Есть' : 'Нет' }}</dd>
+      <dd>{{ registration!.termsAccepted ? 'Есть' : 'Нет' }}</dd>
     </dl>
   }
 </main>
