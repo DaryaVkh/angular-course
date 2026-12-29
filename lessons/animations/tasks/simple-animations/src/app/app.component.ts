@@ -1,4 +1,12 @@
 import { Component } from '@angular/core';
+import {
+  animate,
+  query,
+  stagger,
+  style,
+  transition,
+  trigger,
+} from '@angular/animations';
 
 @Component({
   imports: [],
@@ -18,7 +26,7 @@ import { Component } from '@angular/core';
   `,
   template: `
     <div class="mx-20 my-40 flex gap-5">
-      <section>
+      <section @step-in>
         <div>
           <h3>2008</h3>
           <p>
@@ -50,7 +58,7 @@ import { Component } from '@angular/core';
         </div>
       </section>
 
-      <section>
+      <section @stagger>
         <div class="list-item">
           <span>Name:</span>
           <span>Samuel</span>
@@ -83,5 +91,22 @@ import { Component } from '@angular/core';
       </section>
     </div>
   `,
+  animations: [
+    trigger('step-in', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'translateX(-40px)' }),
+        animate('300ms linear'),
+      ]),
+    ]),
+    trigger('stagger', [
+      transition(':enter', [
+        query('.list-item', [
+          style({ opacity: 0, transform: 'translateX(-40px)' }),
+          // https://easings.net/#easeOutBack
+          stagger(100, animate('300ms cubic-bezier(0.34, 1.56, 0.64, 1)')),
+        ]),
+      ]),
+    ]),
+  ],
 })
 export class AppComponent {}
