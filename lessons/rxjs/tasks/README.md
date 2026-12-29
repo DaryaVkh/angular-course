@@ -8,12 +8,12 @@
 
 Рекомендуем проходить задания по порядку — от базового управления жизненным циклом потока к композиции сложных событий DOM и времени:
 
-|   №   | Задание                                                                     | Сложность  |   Время   | Продуктовый сценарий                                                                            | Ключевые темы лекции                                                                | Команда запуска                              |
-|:-----:|:----------------------------------------------------------------------------|:----------:|:---------:|:------------------------------------------------------------------------------------------------|:------------------------------------------------------------------------------------|:---------------------------------------------|
-| **1** | [**Гонка при загрузке данных**](./race-condition/README.md)                 | 🟢 Базовый | 20–30 мин | Модальное окно открывается раньше, чем пришёл ответ от сервера, либо плодит лишние HTTP-запросы | Cold vs Hot, кэширование потока, мультикастинг (`shareReplay`, `take`)              | `npm run serve:rxjs-race-condition`          |
-| **2** | [**Живучесть потока: `catchError`**](./catch-error/README.md)               | 🟢 Базовый | 25–35 мин | После одной ошибки `404` кнопка отправки формы перестаёт реагировать на новые нажатия           | Контракт Observable, терминальность `error`, изоляция ошибки во внутреннем потоке   | `npm run serve:rxjs-catch-error`             |
-| **3** | [**Ловушка при объединении потоков**](./high-order-operator-bug/README.md)  | 🟠 Средний | 30–40 мин | Пакетное удаление записей рапортует «Успешно!», хотя часть операций завершилась сбоем           | Агрегация потоков (`forkJoin`, `merge`, `reduce`), ожидание всех результатов        | `npm run serve:rxjs-high-order-operator-bug` |
-| **4** | [**Кнопка с удержанием (Hold-to-Action)**](./hold-to-save-button/README.md) | 🟠 Средний | 40–60 мин | Защита критического действия (удаление / сохранение) через удержание кнопки с прогресс-баром    | `fromEvent`, `interval`, `switchMap`, `takeUntil`, композиция DOM-событий и Signals | `npm run serve:rxjs-hold-to-save-button`     |
+| № | Задание | Сложность | Время | Продуктовый сценарий | Ключевые темы лекции | Команда запуска |
+| :-: | :--- | :---: | :---: | :--- | :--- | :--- |
+| **1** | [**Гонка при загрузке данных**](./race-condition/README.md) | 🟢 Базовый | 20–30 мин | Модальное окно открывается раньше, чем пришёл ответ от сервера, либо плодит лишние HTTP-запросы | Cold vs Hot, кэширование потока, мультикастинг (`shareReplay`, `take`) | `npm run serve:rxjs-race-condition` |
+| **2** | [**Живучесть потока: `catchError`**](./catch-error/README.md) | 🟢 Базовый | 25–35 мин | После одной ошибки `404` кнопка отправки формы перестаёт реагировать на новые нажатия | Контракт Observable, терминальность `error`, изоляция ошибки во внутреннем потоке | `npm run serve:rxjs-catch-error` |
+| **3** | [**Ловушка при объединении потоков**](./high-order-operator-bug/README.md) | 🟠 Средний | 30–40 мин | Пакетное удаление записей рапортует «Успешно!», хотя часть операций завершилась сбоем | Агрегация потоков (`forkJoin`, `merge`, `reduce`), ожидание всех результатов | `npm run serve:rxjs-high-order-operator-bug` |
+| **4** | [**Кнопка с удержанием (Hold-to-Action)**](./hold-to-save-button/README.md) | 🟠 Средний | 40–60 мин | Защита критического действия (удаление / сохранение) через удержание кнопки с прогресс-баром | `fromEvent`, `interval`, `switchMap`, `takeUntil`, композиция DOM-событий и Signals | `npm run serve:rxjs-hold-to-save-button` |
 
 ---
 
@@ -71,16 +71,16 @@ npm run serve:rxjs-hold-to-save-button
 
 ```bash
 # Проверка задачи 1 (Jest)
-npx jest -c lessons/rxjs/tasks-page/race-condition/jest.config.ts
+npx jest -c lessons/rxjs/tasks/race-condition/jest.config.ts
 
 # Проверка задачи 2 (Jest)
-npx jest -c lessons/rxjs/tasks-page/catch-error/jest.config.ts
+npx jest -c lessons/rxjs/tasks/catch-error/jest.config.ts
 
 # Проверка задачи 3 (Jest)
-npx jest -c lessons/rxjs/tasks-page/high-order-operator-bug/jest.config.ts
+npx jest -c lessons/rxjs/tasks/high-order-operator-bug/jest.config.ts
 
 # Проверка задачи 4 (Jest)
-npx jest -c lessons/rxjs/tasks-page/hold-to-save-button/jest.config.ts
+npx jest -c lessons/rxjs/tasks/hold-to-save-button/jest.config.ts
 ```
 
 ---

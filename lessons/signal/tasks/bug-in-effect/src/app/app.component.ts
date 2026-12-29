@@ -40,8 +40,8 @@ export class AppComponent {
   gpu = model(false);
 
   constructor() {
-    /*
-      Explain for your junior team-page mate why this bug occurs ...
+    /* 
+      Explain for your junior team mate why this bug occurs ...
     */
     effect(() => {
       if (this.drive() || this.ram() || this.gpu()) {
