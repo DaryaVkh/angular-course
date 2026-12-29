@@ -10,13 +10,13 @@ import { AuthService } from '../services/auth.service';
  *   в query parameter `returnUrl` (LoginComponent должен использовать его,
  *   чтобы вернуть пользователя туда, откуда он пришёл).
  */
-export const authGuard: CanActivateFn = () => {
+export const authGuard: CanActivateFn = (_, snapshot) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
   if (authService.isAuthenticated()) return true;
 
   return router.createUrlTree(['login'], {
-    queryParams: { returnUrl: router.url },
+    queryParams: { returnUrl: snapshot.url },
   });
 };

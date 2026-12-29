@@ -37,8 +37,8 @@ export class LoginComponent {
         // this.route.snapshot.queryParamMap и, если он есть, перейдите по
         // нему вместо /catalog (важно: страница
         // логина не осталась в истории браузера).
-        this.router.navigate(
-          [this.route.snapshot.queryParams['returnUrl'] ?? '/catalog'],
+        this.router.navigateByUrl(
+          this.route.snapshot.queryParams['returnUrl'] ?? '/catalog',
           {
             replaceUrl: true,
           },

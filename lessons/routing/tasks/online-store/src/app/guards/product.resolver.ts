@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { ResolveFn, Router } from '@angular/router';
-import { map, Observable } from 'rxjs';
+import { map, Observable, of } from 'rxjs';
 import { Product } from '../models/product.model';
 import { ProductsService } from '../services/products.service';
 
@@ -16,7 +16,9 @@ export const productResolver: ResolveFn<Product | null> = (
   const productsService = inject(ProductsService);
   const router = inject(Router);
 
-  const id: string = route.params['id'];
+  const id = route.paramMap.get('id');
+  if (!id) return of(null);
+
   return productsService.getById(id).pipe(
     map((product) => {
       if (product) return product;

@@ -40,7 +40,10 @@ export class CatalogComponent {
    */
   protected readonly activeCategory = toSignal(
     this.route.queryParamMap.pipe(
-      map((data) => data.get('category') as ProductCategory | null),
+      map((data) => {
+        const category = data.get('category');
+        return ALL_CATEGORIES.find((allowed) => allowed === category) ?? null;
+      }),
     ),
     { initialValue: null },
   );
