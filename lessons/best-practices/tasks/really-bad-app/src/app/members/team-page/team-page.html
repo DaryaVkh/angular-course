@@ -1,0 +1,72 @@
+@let membersList = members();
+
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">РАБОТАЕМ ВМЕСТЕ</p>
+    <h1>
+      Команда
+      <span class="accent">.</span>
+    </h1>
+    <p>За каждой хорошей задачей стоят хорошие люди.</p>
+  </div>
+  <span class="count-chip">{{ membersList?.length ?? 0 }} участников</span>
+</section>
+<section class="panel quick-create">
+  <h2>Кто ещё с нами?</h2>
+  <form class="inline-form" (ngSubmit)="add()">
+    <label class="grow">
+      Имя
+      <input
+        name="name"
+        [(ngModel)]="name"
+        placeholder="Имя и фамилия"
+        [disabled]="saving()"
+        required
+        maxlength="80"/>
+    </label>
+    <label class="grow">
+      Роль
+      <input
+        name="role"
+        [(ngModel)]="role"
+        placeholder="Чем занимается участник"
+        [disabled]="saving()"
+        required
+        maxlength="80"/>
+    </label>
+    <button
+      class="button primary"
+      type="submit"
+      [disabled]="saving() || !name().trim() || !role().trim()">
+      {{ saving() ? 'Добавляем…' : '+ Добавить участника' }}
+    </button>
+  </form>
+  @if (error()) {
+    <p class="form-error" role="alert">{{ error() }}</p>
+  }
+</section>
+<div class="toolbar">
+  <label class="search grow">
+    <span class="sr-only">Поиск участников</span>
+    <input [(ngModel)]="query" placeholder="Найти участника…"/>
+  </label>
+  <button
+    class="button"
+    type="button"
+    (click)="reverse()"
+    [disabled]="reordering() || !membersList">
+    ↕ Обратный порядок
+  </button>
+</div>
+
+@if (tasks() && membersList) {
+  <div class="members-grid">
+    @for (member of membersList | memberFilter: query; track member.id) {
+      <app-member-card [member]="member" [workload]="workLoads()?.get(member.id) ?? 0"/>
+    } @empty {
+      <p class="empty-state">Никого не нашли. Попробуйте другое имя.</p>
+    }
+  </div>
+} @else {
+  <p class="loading" role="status">Знакомимся с командой…</p>
+}

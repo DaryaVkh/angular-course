@@ -1,4 +1,9 @@
-import { Component, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  linkedSignal,
+} from '@angular/core';
 
 import { CDFlashingDirective } from '@angular-challenges/shared/directives';
 import { TitleCasePipe } from '@angular/common';
@@ -7,9 +12,11 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatListModule } from '@angular/material/list';
+import { NamesListComponent } from './names-list.component';
 
 @Component({
   selector: 'app-person-list',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
     MatListModule,
@@ -18,6 +25,7 @@ import { MatListModule } from '@angular/material/list';
     MatChipsModule,
     CDFlashingDirective,
     TitleCasePipe,
+    NamesListComponent,
   ],
   template: `
     <h1 class="text-center font-semibold" title="Title">
@@ -33,23 +41,7 @@ import { MatListModule } from '@angular/material/list';
         (keydown)="handleKey($event)" />
     </mat-form-field>
 
-    <mat-list class="flex w-full">
-      @if (names()?.length === 0) {
-        <div class="empty-list-label">Empty list</div>
-      }
-      @for (name of names(); track name) {
-        <mat-list-item cd-flash class="text-orange-500">
-          <div class="flex justify-between">
-            <h3 title="Name">
-              {{ name }}
-            </h3>
-          </div>
-        </mat-list-item>
-      }
-      @if (names()?.length !== 0) {
-        <mat-divider></mat-divider>
-      }
-    </mat-list>
+    <names-list [names]="namesList()" />
   `,
   host: {
     class: 'w-full flex flex-col items-center',
@@ -60,10 +52,11 @@ export class PersonListComponent {
   title = input('');
 
   label = '';
+  namesList = linkedSignal(() => this.names());
 
   handleKey(event: KeyboardEvent) {
     if (event.key === 'Enter') {
-      this.names()?.unshift(this.label);
+      this.namesList.update((names) => [this.label, ...names]);
       this.label = '';
     }
   }
