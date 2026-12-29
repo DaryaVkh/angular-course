@@ -1,3 +1,24 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@keyframes slide-header {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+::view-transition-group(*) {
+  animation-duration: 500ms;
+}
+
+::view-transition-old(header) {
+  animation: slide-header 500ms ease-in reverse both;
+}
+
+::view-transition-new(header) {
+  animation: slide-header 500ms ease-out both;
+}

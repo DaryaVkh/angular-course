@@ -15,14 +15,21 @@ import { ThumbnailHeaderComponent } from './thumbnail-header.component';
         width="960"
         height="540"
         class="rounded-t-3xl"
-        [priority]="post().id === '1'" />
-      <h2 class="p-3 text-3xl">{{ post().title }}</h2>
-      <p class="p-3">{{ post().description }}</p>
-      <thumbnail-header [date]="post().date" />
+        [priority]="post().id === '1'"
+        [style.view-transition-name]="'thumbnail' + post().id" />
+      <h2
+        class="p-3 text-3xl"
+        [style.view-transition-name]="'title' + post().id">
+        {{ post().title }}
+      </h2>
+      <p class="p-3">
+        {{ post().description }}
+      </p>
+      <thumbnail-header [date]="post().date" [id]="post().id" />
     </a>
   `,
   host: {
-    class: 'w-full  max-w-[600px] rounded-3xl border-none shadow-lg',
+    class: 'w-full max-w-[600px] rounded-3xl border-none shadow-lg',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
