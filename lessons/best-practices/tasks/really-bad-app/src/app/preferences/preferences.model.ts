@@ -4,9 +4,3 @@ export interface Preferences {
   weeklyHours: number;
   digest: boolean;
 }
-
-export interface Activity {
-  id: number;
-  message: string;
-  createdAt: string;
-}

@@ -1,88 +1,111 @@
-import { Component, effect, inject, OnInit, signal } from '@angular/core';
 import {
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  linkedSignal,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import {
+  disabled,
+  form,
+  FormField,
+  FormRoot,
+  max,
+  maxLength,
+  min,
+  pattern,
+  required,
+} from '@angular/forms/signals';
+import { firstValueFrom, take } from 'rxjs';
+import { Preferences } from '../preferences.model';
 import { PreferencesService } from '../preferences.service';
 
 @Component({
   selector: 'app-settings',
-  imports: [ReactiveFormsModule],
   templateUrl: './settings.component.html',
+  styleUrls: ['./settings.component.scss'],
+  imports: [FormField, FormRoot],
 })
-export class SettingsComponent implements OnInit {
-  preferencesService = inject(PreferencesService);
+export class SettingsComponent {
+  private readonly preferencesService = inject(PreferencesService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly lastSaved = signal<Preferences | null>(null);
+  displayNameInput = viewChild<ElementRef<HTMLInputElement>>('displayName');
 
-  form = new FormGroup({
-    teamName: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(80)],
-    }),
-    displayName: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(80)],
-    }),
-    weeklyHours: new FormControl(32, {
-      nonNullable: true,
-      validators: [Validators.required, Validators.min(1), Validators.max(80)],
-    }),
-    digest: new FormControl(true, { nonNullable: true }),
-  });
+  preferencesRemote = toSignal(
+    this.preferencesService.getPreferences().pipe(take(1)),
+  );
+  preferencesModel = linkedSignal<Preferences>(
+    () =>
+      this.preferencesRemote() ?? {
+        teamName: '',
+        displayName: '',
+        weeklyHours: 32,
+        digest: true,
+      },
+  );
 
-  teamName = signal('');
-  weeklyHours = signal(32);
-  previewName = signal('');
-  monthlyHours = signal(128);
-  loading = true;
-  saving = false;
-  message = '';
-  compact = window.innerWidth < 900;
+  preferencesForm = form(
+    this.preferencesModel,
+    (fieldPath) => {
+      disabled(fieldPath, ({ state }) => state.submitting());
 
-  constructor() {
-    effect(() =>
-      this.previewName.set(this.teamName().trim() || 'Ваша команда'),
-    );
-    effect(() => this.monthlyHours.set(this.weeklyHours() * 4));
-  }
+      required(fieldPath.teamName, { message: 'Название команды обязательно' });
+      maxLength(fieldPath.teamName, 80, {
+        message: 'Название команды не может превышать 80 символов',
+      });
+      pattern(fieldPath.teamName, /\S/, {
+        message: 'Название команды не должно состоять из пробелов',
+      });
 
-  ngOnInit(): void {
-    this.preferencesService.getPreferences().subscribe((preferences) => {
-      this.form.patchValue(preferences);
-      this.teamName.set(preferences.teamName);
-      this.weeklyHours.set(preferences.weeklyHours);
-      this.loading = false;
-    });
-    this.form.valueChanges.subscribe((value) => {
-      this.teamName.set(value.teamName ?? '');
-      this.weeklyHours.set(value.weeklyHours ?? 0);
-      this.message = '';
-    });
-    window.addEventListener(
-      'resize',
-      () => (this.compact = window.innerWidth < 900),
-    );
-  }
+      required(fieldPath.displayName, { message: 'Имя обязательно' });
+      maxLength(fieldPath.displayName, 80, {
+        message: 'Имя не может превышать 80 символов',
+      });
+      pattern(fieldPath.displayName, /\S/, {
+        message: 'Имя не должно состоять из пробелов',
+      });
+
+      required(fieldPath.weeklyHours, {
+        message: 'Укажите количество рабочих часов в неделю',
+      });
+      min(fieldPath.weeklyHours, 1, {
+        message: 'Рабочих часов в неделю не может быть меньше 1',
+      });
+      max(fieldPath.weeklyHours, 80, {
+        message: 'Рабочих часов в неделю не может быть больше 80',
+      });
+    },
+    { submission: { action: () => this.save() } },
+  );
+
+  monthlyHours = computed(() => this.preferencesForm.weeklyHours().value() * 4);
+  previewName = computed(
+    () => this.preferencesForm.teamName().value().trim() || 'Ваша команда',
+  );
+
+  message = computed(() =>
+    this.lastSaved() === this.preferencesModel() ? 'Настройки сохранены' : '',
+  );
 
   focusName(): void {
-    document.querySelector<HTMLInputElement>('#display-name')?.focus();
+    this.displayNameInput()?.nativeElement.focus();
   }
 
-  save(): void {
-    if (this.form.invalid || this.saving) {
-      this.form.markAllAsTouched();
-      return;
+  private async save(): Promise<void> {
+    const draft = this.preferencesModel();
+    const saved = await firstValueFrom(
+      this.preferencesService
+        .savePreferences(draft)
+        .pipe(takeUntilDestroyed(this.destroyRef)),
+      { defaultValue: null },
+    );
+    if (saved) {
+      this.lastSaved.set(draft);
     }
-    const preferences = this.form.getRawValue();
-    if (!preferences.teamName.trim() || !preferences.displayName.trim()) {
-      this.message = 'Название команды и имя не должны состоять из пробелов';
-      return;
-    }
-    this.saving = true;
-    this.preferencesService.savePreferences(preferences).subscribe(() => {
-      this.saving = false;
-      this.message = 'Настройки сохранены';
-    });
   }
 }

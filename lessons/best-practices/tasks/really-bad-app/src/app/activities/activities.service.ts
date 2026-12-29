@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, delay, Observable } from 'rxjs';
-import { Activity } from '../models';
+import { Activity } from './activities.model';
 import { MOCK_ACTIVITY } from './mocks';
 
 @Injectable({

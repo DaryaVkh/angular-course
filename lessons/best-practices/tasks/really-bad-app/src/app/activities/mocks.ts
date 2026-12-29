@@ -1,4 +1,4 @@
-import { Activity } from '../models';
+import { Activity } from './activities.model';
 
 export const MOCK_ACTIVITY: Activity[] = [
   {

@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, delay, Observable } from 'rxjs';
 import { ActivitiesService } from '../activities/activities.service';
 import { MOCK_PREFERENCES } from './mocks';
-import { Preferences } from '../models';
+import { Preferences } from './preferences.model';
 import { ApiService } from '../core/api.service';
 
 @Injectable({ providedIn: 'root' })
