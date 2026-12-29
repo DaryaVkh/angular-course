@@ -9,10 +9,8 @@
       <label for="name">Имя</label>
       <input id="name" formControlName="name"/>
 
-      @if (name.invalid && name.touched) {
-        @if (name.hasError('required')) {
-          <span class="error">Введите имя</span>
-        }
+      @if (name.invalid && name.touched && name.hasError('required')) {
+        <span class="error">Введите имя</span>
       }
 
       <label for="email">Электронная почта</label>
@@ -58,10 +56,10 @@
     }
 
     <fieldset formArrayName="guests">
-      @for (guest of guests.controls; track guest; let i = $index) {
+      @for (guest of guests.controls; let i = $index; track guest) {
         <label for="guest-{{i}}">Гость {{ i + 1 }}:</label>
         <div class="guest-input">
-          <input id="guest-{{i}}" type="text" [formControlName]="i"/>
+          <input id="guest-{{i}}" type="text" [formControl]="guest"/>
           <button (click)="removeGuest(i)" type="button">🗑️</button>
         </div>
 
@@ -75,18 +73,18 @@
         }
       }
 
-      <button (click)="this.addGuest()" type="button" [disabled]="saving()">
+      <button (click)="addGuest()" type="button" [disabled]="saving()">
         Добавить гостя
       </button>
     </fieldset>
 
     <div class="actions">
-      <button type="submit" [disabled]="saving() || this.form.invalid || this.form.pending">
+      <button type="submit" [disabled]="saving() || form.invalid || form.pending">
         {{ saving() ? 'Бронируем…' : 'Забронировать' }}
       </button>
     </div>
 
-    @if (form.invalid && (form.dirty || form.touched)) {
+    @if (form.invalid && form.touched) {
       @if (form.hasError('guestsLimit')) {
         <span class="error">Превышено количество мест в туре</span>
       }

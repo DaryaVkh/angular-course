@@ -7,12 +7,11 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { finalize, map } from 'rxjs';
+import { finalize, map, startWith, Subject, switchMap } from 'rxjs';
 import {
   BookingReceipt,
   BookingRequest,
   BookingService,
-  Tour,
 } from './booking.service';
 
 @Component({
@@ -44,8 +43,13 @@ export class AppComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly formBuilder = inject(FormBuilder).nonNullable;
 
-  protected tours$ = this.bookingService.getTours().pipe(takeUntilDestroyed());
-  protected tours = signal<Tour[] | null>(null);
+  protected reloadTours$ = new Subject<void>();
+  protected tours = toSignal(
+    this.reloadTours$.pipe(
+      startWith(null),
+      switchMap(() => this.bookingService.getTours()),
+    ),
+  );
 
   protected readonly saving = signal<boolean>(false);
   protected errorMessage = '';
@@ -61,10 +65,6 @@ export class AppComponent {
 
   get guests() {
     return this.form.controls.guests;
-  }
-
-  ngOnInit() {
-    this.tours$.subscribe((tours) => this.tours.set(tours));
   }
 
   validateEmail: AsyncValidatorFn = (control) => {
@@ -116,14 +116,13 @@ export class AppComponent {
   });
 
   protected submit(): void {
-    if (this.form.invalid || this.form.pending) return;
+    if (this.form.invalid || this.form.pending || this.saving()) return;
 
     this.saving.set(true);
     this.receipt = null;
     this.errorMessage = '';
 
     const request = this.form.value as BookingRequest;
-    console.log(request);
 
     this.bookingService
       .book(request)
@@ -142,9 +141,8 @@ export class AppComponent {
 
   reset(): void {
     this.form.reset();
+    this.reloadTours$.next();
     this.form.controls.guests.clear();
-    this.tours.set(null);
-    this.tours$.subscribe((tours) => this.tours.set(tours));
   }
 
   addGuest() {
