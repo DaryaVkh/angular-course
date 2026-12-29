@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, delay, Observable } from 'rxjs';
-import { Task, TaskStatus } from './tasks.model';
+import { Priority, Task, TaskStatus } from './tasks.model';
 import { MOCK_TASKS } from './mocks';
 import { ApiService } from '../core/api.service';
 import { ActivitiesService } from '../activities/activities.service';
@@ -45,6 +45,16 @@ export class TasksService {
         this.tasks$.next([...this.tasks$.value]);
         this.activities.record(`Изменён статус задачи «${task.title}»`);
       }
+    });
+  }
+
+  setTaskPriority(id: number, priority: Priority): Observable<void> {
+    return this.api.respond(() => {
+      this.tasks$.next(
+        this.tasks$.value.map((task) =>
+          task.id === id ? { ...task, priority } : task,
+        ),
+      );
     });
   }
 

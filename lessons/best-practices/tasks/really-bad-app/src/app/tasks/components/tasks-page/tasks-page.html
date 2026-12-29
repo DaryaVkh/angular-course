@@ -50,6 +50,7 @@
           [task]="task"
           [memberName]="memberNames().get(task.memberId) ?? '-'"
           (statusChanged)="changeStatus(task, $event)"
+          (priorityChanged)="changePriority(task, $event)"
           (removed)="remove(task)"/>
       } @empty {
         <div class="empty-state">

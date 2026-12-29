@@ -2,11 +2,11 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { interval, map } from 'rxjs';
-import { MembersService } from '../../members/members.service';
-import { STATUS_LABELS } from '../../tasks/tasks.model';
-import { ActivitiesService } from '../../activities/activities.service';
-import { TasksService } from '../../tasks/tasks.service';
-import { TaskCreateComponent } from '../../tasks/components/task-create/task-create.component';
+import { MembersService } from '../members/members.service';
+import { STATUS_LABELS } from '../tasks/tasks.model';
+import { ActivitiesService } from '../activities/activities.service';
+import { TasksService } from '../tasks/tasks.service';
+import { TaskCreateComponent } from '../tasks/components/task-create/task-create.component';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -24,7 +24,9 @@ export class DashboardComponent {
   activities = toSignal(this.activitiesService.list());
 
   statuses = STATUS_LABELS;
-  now = toSignal(interval(1000).pipe(map(() => new Date())));
+  now = toSignal(interval(1000).pipe(map(() => new Date())), {
+    initialValue: new Date(),
+  });
 
   stats = computed(() => {
     const tasks = this.tasks();
@@ -76,6 +78,4 @@ export class DashboardComponent {
       this.members()?.find((member) => member.id === id)?.name ?? 'Загрузка…'
     );
   }
-
-  protected readonly Boolean = Boolean;
 }

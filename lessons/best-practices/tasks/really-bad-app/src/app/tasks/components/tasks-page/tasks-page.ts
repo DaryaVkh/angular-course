@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TaskFilterPipe } from '../../task-filter.pipe';
-import { Task, TaskStatus } from '../../tasks.model';
+import { Priority, Task, TaskStatus } from '../../tasks.model';
 import { TasksService } from '../../tasks.service';
 import { TaskCreateComponent } from '../task-create/task-create.component';
 import { TaskRowComponent } from '../task-row/task-row.component';
@@ -40,6 +40,12 @@ export class TasksPage {
     this.tasksService
       .setTaskStatus(task.id, status)
       .subscribe(() => (this.message = 'Статус обновлён'));
+  }
+
+  changePriority(task: Task, priority: Priority): void {
+    this.tasksService
+      .setTaskPriority(task.id, priority)
+      .subscribe(() => (this.message = 'Приоритет обновлён'));
   }
 
   remove(task: Task): void {
