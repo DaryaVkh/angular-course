@@ -1,0 +1,68 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">СМОТРИМ НА КАРТИНУ ЦЕЛИКОМ</p>
+    <h1>
+      Отчёты
+      <span class="accent">.</span>
+    </h1>
+    <p>Цифры помогают выбрать следующий шаг.</p>
+  </div>
+  <span class="count-chip">Командный срез</span>
+</section>
+
+@if (reportsService.loading()) {
+  <p class="loading" role="status">Считаем результаты…</p>
+} @else {
+  <div class="reports-top">
+    <section class="panel">
+      <p class="eyebrow">ОБЪЁМ РАБОТЫ</p>
+      <div class="big-number">
+        {{ reportsService.totalHours() }}
+        <span>часов</span>
+      </div>
+      <p class="muted">Оценка всех задач команды</p>
+    </section>
+
+    <app-personal-plan [initialWeeklyHours]="reportsService.weeklyHours()" />
+  </div>
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>Вклад команды</h2>
+      <span class="muted">
+        {{ reportsService.memberRows().length }} участников ·
+        {{ reportsService.totalHours() }} ч
+      </span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Участник</th>
+            <th>Задач</th>
+            <th>Завершено</th>
+            <th>Оценка</th>
+            <th>Прогресс</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of reportsService.memberRows(); track row.id) {
+            <tr app-member-row [memberRow]="row"></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>Движение проектов</h2>
+      <span class="muted">
+        {{ reportsService.projects().length }} направления
+      </span>
+    </div>
+    <div class="projects-grid">
+      @for (project of reportsService.projects(); track project.name) {
+        <app-project-card [project]="project" />
+      }
+    </div>
+  </section>
+}
