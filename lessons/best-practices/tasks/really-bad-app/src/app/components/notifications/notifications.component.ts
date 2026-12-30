@@ -16,13 +16,13 @@ import { MockServerService } from '../../services/mock-server.service';
   selector: 'app-notifications',
   imports: [DatePipe, FormsModule],
   templateUrl: './notifications.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotificationsComponent {
   server = inject(MockServerService);
   readonly notices = toSignal(this.server.getNotices());
   readonly onlyUnread = signal(false);
-  sending = false;
+  readonly sending = signal(false);
   readonly lastChecked = toSignal(interval(2000).pipe(map(() => new Date())), {
     initialValue: new Date(),
   });
@@ -45,7 +45,7 @@ export class NotificationsComponent {
   }
 
   send(): void {
-    this.sending = true;
-    this.server.sendTestNotice().subscribe(() => (this.sending = false));
+    this.sending.set(true);
+    this.server.sendTestNotice().subscribe(() => this.sending.set(false));
   }
 }

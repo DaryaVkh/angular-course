@@ -14,7 +14,7 @@ import { MemberCardComponent } from '../member-card/member-card.component';
   selector: 'app-team',
   imports: [FormsModule, MemberCardComponent],
   templateUrl: './team.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TeamComponent {
   server = inject(MockServerService);
@@ -36,8 +36,8 @@ export class TeamComponent {
   name = '';
   role = '';
   readonly query = signal('');
-  saving = false;
-  reordering = false;
+  readonly saving = signal(false);
+  readonly reordering = signal(false);
 
   readonly visibleMembers = computed(() => {
     const search = this.query().trim().toLowerCase();
@@ -47,17 +47,17 @@ export class TeamComponent {
   });
 
   add(): void {
-    if (!this.name.trim() || !this.role.trim() || this.saving) return;
-    this.saving = true;
+    if (!this.name.trim() || !this.role.trim() || this.saving()) return;
+    this.saving.set(true);
     this.server.addMember(this.name.trim(), this.role.trim()).subscribe(() => {
       this.name = '';
       this.role = '';
-      this.saving = false;
+      this.saving.set(false);
     });
   }
 
   reverse(): void {
-    this.reordering = true;
-    this.server.reverseMembers().subscribe(() => (this.reordering = false));
+    this.reordering.set(true);
+    this.server.reverseMembers().subscribe(() => this.reordering.set(false));
   }
 }

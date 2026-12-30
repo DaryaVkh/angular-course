@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -16,7 +17,7 @@ import { TaskRowComponent } from '../task-row/task-row.component';
   selector: 'app-tasks',
   imports: [FormsModule, TaskFilterPipe, TaskCreateComponent, TaskRowComponent],
   templateUrl: './tasks.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TasksComponent {
   server = inject(MockServerService);
@@ -27,13 +28,13 @@ export class TasksComponent {
   );
   query = '';
   status = 'all';
-  busy = false;
-  message = '';
+  readonly busy = signal(false);
+  readonly message = signal('');
 
   changeStatus(task: Task, status: TaskStatus): void {
     this.server
       .setTaskStatus(task.id, status)
-      .subscribe(() => (this.message = 'Статус обновлён'));
+      .subscribe(() => this.message.set('Статус обновлён'));
   }
 
   togglePriority(id: number): void {
@@ -43,11 +44,11 @@ export class TasksComponent {
   remove(task: Task): void {
     this.server
       .deleteTask(task.id)
-      .subscribe(() => (this.message = 'Задача удалена'));
+      .subscribe(() => this.message.set('Задача удалена'));
   }
 
   reverse(): void {
-    this.busy = true;
-    this.server.reverseTasks().subscribe(() => (this.busy = false));
+    this.busy.set(true);
+    this.server.reverseTasks().subscribe(() => this.busy.set(false));
   }
 }

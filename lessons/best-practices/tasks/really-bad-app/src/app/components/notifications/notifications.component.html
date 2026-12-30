@@ -11,8 +11,8 @@
     class="button primary"
     type="button"
     (click)="send()"
-    [disabled]="sending">
-    {{ sending ? 'Отправляем…' : '+ Тестовое уведомление' }}
+    [disabled]="sending()">
+    {{ sending() ? 'Отправляем…' : '+ Тестовое уведомление' }}
   </button>
 </section>
 <section class="panel">

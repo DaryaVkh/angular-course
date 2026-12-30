@@ -20,18 +20,24 @@
     class="button full-width"
     type="button"
     (click)="toggleEditor()"
-    [disabled]="saving">
+    [disabled]="saving()">
     {{ draft ? 'Закрыть' : 'Редактировать' }}
   </button>
   @if (draft; as profile) {
     <div class="member-editor">
       <label>
         Имя
-        <input [disabled]="saving" [(ngModel)]="profile.name" maxlength="80" />
+        <input
+          [disabled]="saving()"
+          [(ngModel)]="profile.name"
+          maxlength="80" />
       </label>
       <label>
         Роль
-        <input [disabled]="saving" [(ngModel)]="profile.role" maxlength="80" />
+        <input
+          [disabled]="saving()"
+          [(ngModel)]="profile.role"
+          maxlength="80" />
       </label>
       <label>
         Личная заметка
@@ -41,12 +47,12 @@
         class="button primary"
         type="button"
         (click)="save()"
-        [disabled]="saving || !profile.name.trim() || !profile.role.trim()">
-        {{ saving ? 'Сохраняем…' : 'Сохранить профиль' }}
+        [disabled]="saving() || !profile.name.trim() || !profile.role.trim()">
+        {{ saving() ? 'Сохраняем…' : 'Сохранить профиль' }}
       </button>
     </div>
   }
-  @if (message) {
-    <p class="feedback" role="status">{{ message }}</p>
+  @if (message()) {
+    <p class="feedback" role="status">{{ message() }}</p>
   }
 </article>

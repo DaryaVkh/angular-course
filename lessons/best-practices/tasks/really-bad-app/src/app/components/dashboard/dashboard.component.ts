@@ -16,7 +16,7 @@ import { TaskCreateComponent } from '../task-create/task-create.component';
   selector: 'app-dashboard',
   imports: [DatePipe, RouterLink, TaskCreateComponent],
   templateUrl: './dashboard.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardComponent {
   server = inject(MockServerService);

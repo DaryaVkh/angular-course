@@ -1,7 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  effect,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -18,7 +18,7 @@ import { MockServerService } from '../../services/mock-server.service';
   selector: 'app-settings',
   imports: [ReactiveFormsModule],
   templateUrl: './settings.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsComponent {
   server = inject(MockServerService);
@@ -39,32 +39,29 @@ export class SettingsComponent {
   });
   teamName = signal('');
   weeklyHours = signal(32);
-  previewName = signal('');
-  monthlyHours = signal(128);
-  loading = true;
-  saving = false;
-  message = '';
+  readonly previewName = computed(
+    () => this.teamName().trim() || 'Ваша команда',
+  );
+  readonly monthlyHours = computed(() => this.weeklyHours() * 4);
+  readonly loading = signal(true);
+  readonly saving = signal(false);
+  readonly message = signal('');
 
   constructor() {
-    effect(() =>
-      this.previewName.set(this.teamName().trim() || 'Ваша команда'),
-    );
-    effect(() => this.monthlyHours.set(this.weeklyHours() * 4));
-
     this.server
       .getPreferences()
       .pipe(takeUntilDestroyed())
       .subscribe((preferences) => {
-        if (this.saving || this.form.dirty) return;
+        if (this.saving() || this.form.dirty) return;
         this.form.patchValue(preferences, { emitEvent: false });
         this.teamName.set(preferences.teamName);
         this.weeklyHours.set(preferences.weeklyHours);
-        this.loading = false;
+        this.loading.set(false);
       });
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.teamName.set(value.teamName ?? '');
       this.weeklyHours.set(value.weeklyHours ?? 0);
-      this.message = '';
+      this.message.set('');
     });
   }
 
@@ -73,21 +70,21 @@ export class SettingsComponent {
   }
 
   save(): void {
-    if (this.form.invalid || this.saving) {
+    if (this.form.invalid || this.saving()) {
       this.form.markAllAsTouched();
       return;
     }
     const preferences = this.form.getRawValue();
     if (!preferences.teamName.trim() || !preferences.displayName.trim()) {
-      this.message = 'Название команды и имя не должны состоять из пробелов';
+      this.message.set('Название команды и имя не должны состоять из пробелов');
       return;
     }
-    this.saving = true;
+    this.saving.set(true);
     this.form.markAsPristine();
     this.server.savePreferences(preferences).subscribe(() => {
-      this.saving = false;
+      this.saving.set(false);
       if (this.form.dirty) return;
-      this.message = 'Настройки сохранены';
+      this.message.set('Настройки сохранены');
     });
   }
 }

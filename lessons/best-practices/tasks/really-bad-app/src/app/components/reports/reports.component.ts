@@ -15,7 +15,7 @@ import { MockServerService } from '../../services/mock-server.service';
   selector: 'app-reports',
   imports: [FormsModule],
   templateUrl: './reports.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReportsComponent {
   server = inject(MockServerService);

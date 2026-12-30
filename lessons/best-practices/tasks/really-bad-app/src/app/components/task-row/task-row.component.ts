@@ -12,7 +12,7 @@ import { PRIORITY_LABELS, Task, TaskStatus } from '../../models';
   selector: 'app-task-row',
   imports: [FormsModule],
   templateUrl: './task-row.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaskRowComponent {
   @Input({ required: true }) task!: Task;

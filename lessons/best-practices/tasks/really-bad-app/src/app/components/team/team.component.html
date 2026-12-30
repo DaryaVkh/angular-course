@@ -33,8 +33,8 @@
     <button
       class="button primary"
       type="submit"
-      [disabled]="saving || !name.trim() || !role.trim()">
-      {{ saving ? 'Добавляем…' : '+ Добавить участника' }}
+      [disabled]="saving() || !name.trim() || !role.trim()">
+      {{ saving() ? 'Добавляем…' : '+ Добавить участника' }}
     </button>
   </form>
 </section>
@@ -47,7 +47,7 @@
     class="button"
     type="button"
     (click)="reverse()"
-    [disabled]="reordering || !members()">
+    [disabled]="reordering() || !members()">
     ↕ Обратный порядок
   </button>
 </div>
