@@ -1,9 +1,11 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  OnInit,
+  computed,
   inject,
+  signal,
 } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   NavigationEnd,
   Router,
@@ -17,16 +19,20 @@ import { MockServerService } from './services/mock-server.service';
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AppComponent implements OnInit {
+export class AppComponent {
   server = inject(MockServerService);
   router = inject(Router);
-  teamName = '';
-  displayName = '';
-  unreadCount = 0;
-  currentPage = 'Обзор';
-  links = [
+  readonly preferences = toSignal(this.server.getPreferences());
+  private readonly notices = toSignal(this.server.getNotices(), {
+    initialValue: [],
+  });
+  readonly unreadCount = computed(
+    () => this.notices().filter((notice) => !notice.read).length,
+  );
+  readonly currentPage = signal('Обзор');
+  readonly links = [
     { path: '/dashboard', label: 'Обзор', icon: '◫' },
     { path: '/tasks', label: 'Задачи', icon: '☑' },
     { path: '/team', label: 'Команда', icon: '♧' },
@@ -35,20 +41,14 @@ export class AppComponent implements OnInit {
     { path: '/settings', label: 'Настройки', icon: '⚙' },
   ];
 
-  ngOnInit(): void {
-    this.server.getPreferences().subscribe((preferences) => {
-      this.teamName = preferences.teamName;
-      this.displayName = preferences.displayName;
-    });
-    this.server.getNotices().subscribe((notices) => {
-      this.unreadCount = notices.filter((notice) => !notice.read).length;
-    });
-    this.router.events.subscribe((event) => {
+  constructor() {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        this.currentPage =
+        this.currentPage.set(
           this.links.find((link) =>
             event.urlAfterRedirects.startsWith(link.path),
-          )?.label ?? 'Обзор';
+          )?.label ?? 'Обзор',
+        );
       }
     });
   }

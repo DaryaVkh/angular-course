@@ -2,11 +2,13 @@ import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  OnInit,
+  computed,
   inject,
+  signal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { interval } from 'rxjs';
+import { interval, map } from 'rxjs';
 import { Notice } from '../../models';
 import { MockServerService } from '../../services/mock-server.service';
 
@@ -14,35 +16,26 @@ import { MockServerService } from '../../services/mock-server.service';
   selector: 'app-notifications',
   imports: [DatePipe, FormsModule],
   templateUrl: './notifications.component.html',
-  changeDetection: ChangeDetectionStrategy.Default,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NotificationsComponent implements OnInit {
+export class NotificationsComponent {
   server = inject(MockServerService);
-  notices: Notice[] = [];
-  onlyUnread = false;
-  loading = true;
-  sending = false;
-  lastChecked = new Date();
+  readonly notices = toSignal(this.server.getNotices());
+  readonly onlyUnread = signal(false);
+  readonly sending = signal(false);
+  readonly lastChecked = toSignal(interval(2000).pipe(map(() => new Date())), {
+    initialValue: new Date(),
+  });
   categories = { task: 'Задачи', team: 'Команда', system: 'Пространство' };
 
-  ngOnInit(): void {
-    this.server.getNotices().subscribe((notices) => {
-      this.notices = notices;
-      this.loading = false;
-    });
-    interval(2000).subscribe(() => (this.lastChecked = new Date()));
-  }
-
-  getVisibleNotices(): Notice[] {
-    return this.notices
-      .filter((notice) => !this.onlyUnread || !notice.read)
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  }
-
-  getUnreadCount(): number {
-    return this.notices.filter((notice) => !notice.read).length;
-  }
-
+  readonly visibleNotices = computed(() =>
+    (this.notices() ?? [])
+      .filter((notice) => !this.onlyUnread() || !notice.read)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+  );
+  readonly unreadCount = computed(
+    () => this.notices()?.filter((notice) => !notice.read).length ?? 0,
+  );
   read(notice: Notice): void {
     this.server.markNoticeRead(notice.id).subscribe(() => {});
   }
@@ -52,7 +45,7 @@ export class NotificationsComponent implements OnInit {
   }
 
   send(): void {
-    this.sending = true;
-    this.server.sendTestNotice().subscribe(() => (this.sending = false));
+    this.sending.set(true);
+    this.server.sendTestNotice().subscribe(() => this.sending.set(false));
   }
 }

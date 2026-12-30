@@ -976,8 +976,10 @@ tbody tr:last-child td {
   color: var(--muted);
   font-size: 10px;
 }
-.compact-settings .settings-columns {
-  grid-template-columns: 1fr;
+@media (width < 900px) {
+  .settings-columns {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (min-width: 1600px) {

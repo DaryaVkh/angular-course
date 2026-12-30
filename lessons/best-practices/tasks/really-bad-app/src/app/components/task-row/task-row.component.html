@@ -11,13 +11,13 @@
     <div class="grow">
       <small class="task-id">БЮРО-{{ task.id }} · {{ task.project }}</small>
       <h3>{{ task.title }}</h3>
-      <span class="muted">{{ memberName() }} · {{ task.estimate }} ч</span>
+      <span class="muted">{{ memberName }} · {{ task.estimate }} ч</span>
     </div>
     <button
       type="button"
       class="pill priority-button"
       [class.danger]="task.priority === 'high'"
-      (click)="togglePriority()"
+      (click)="priorityToggled.emit()"
       title="Переключить приоритет">
       {{ priorities[task.priority] }}
     </button>
