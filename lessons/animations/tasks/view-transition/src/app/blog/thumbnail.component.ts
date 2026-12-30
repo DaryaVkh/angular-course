@@ -8,17 +8,22 @@ import { ThumbnailHeaderComponent } from './thumbnail-header.component';
   selector: 'blog-thumbnail',
   imports: [NgOptimizedImage, ThumbnailHeaderComponent, RouterLinkWithHref],
   template: `
-    <a [routerLink]="['post', post().id]">
+    <a [routerLink]="['post', post().id]" [state]="{ fromBlog: true }">
       <img
         [ngSrc]="post().image"
+        [style.view-transition-name]="'cover-' + post().id"
         alt=""
         width="960"
         height="540"
         class="rounded-t-3xl"
         [priority]="post().id === '1'" />
-      <h2 class="p-3 text-3xl">{{ post().title }}</h2>
+      <h2
+        [style.view-transition-name]="'title-' + post().id"
+        class="p-3 text-3xl">
+        {{ post().title }}
+      </h2>
       <p class="p-3">{{ post().description }}</p>
-      <thumbnail-header [date]="post().date" />
+      <thumbnail-header [post]="post()" />
     </a>
   `,
   host: {
