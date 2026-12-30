@@ -6,7 +6,7 @@ import {
   Output,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Member, PRIORITY_LABELS, Task, TaskStatus } from '../../models';
+import { PRIORITY_LABELS, Task, TaskStatus } from '../../models';
 
 @Component({
   selector: 'app-task-row',
@@ -16,18 +16,11 @@ import { Member, PRIORITY_LABELS, Task, TaskStatus } from '../../models';
 })
 export class TaskRowComponent {
   @Input({ required: true }) task!: Task;
-  @Input() members: Member[] = [];
+  @Input({ required: true }) memberName!: string;
   @Output() statusChanged = new EventEmitter<TaskStatus>();
   @Output() priorityToggled = new EventEmitter<void>();
   @Output() removed = new EventEmitter<void>();
   priorities = PRIORITY_LABELS;
   expanded = false;
   note = '';
-
-  memberName(): string {
-    return (
-      this.members.find((member) => member.id === this.task.memberId)?.name ??
-      '—'
-    );
-  }
 }

@@ -1,7 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Member, Task, TaskStatus } from '../../models';
+import { Task, TaskStatus } from '../../models';
 import { TaskFilterPipe } from '../../pipes/task-filter.pipe';
 import { MockServerService } from '../../services/mock-server.service';
 import { TaskCreateComponent } from '../task-create/task-create.component';
@@ -15,27 +20,15 @@ import { TaskRowComponent } from '../task-row/task-row.component';
 })
 export class TasksComponent {
   server = inject(MockServerService);
-  tasks: Task[] = [];
-  members: Member[] = [];
+  readonly tasks = toSignal(this.server.getTasks());
+  readonly members = toSignal(this.server.getMembers(), { initialValue: [] });
+  readonly memberNames = computed(
+    () => new Map(this.members().map((member) => [member.id, member.name])),
+  );
   query = '';
   status = 'all';
-  loading = true;
   busy = false;
   message = '';
-
-  constructor() {
-    this.server
-      .getTasks()
-      .pipe(takeUntilDestroyed())
-      .subscribe((tasks) => {
-        this.tasks = tasks;
-        this.loading = false;
-      });
-    this.server
-      .getMembers()
-      .pipe(takeUntilDestroyed())
-      .subscribe((members) => (this.members = members));
-  }
 
   changeStatus(task: Task, status: TaskStatus): void {
     this.server

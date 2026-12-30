@@ -1,7 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Member, Task } from '../../models';
 import { MockServerService } from '../../services/mock-server.service';
 import { MemberCardComponent } from '../member-card/member-card.component';
 
@@ -13,36 +18,33 @@ import { MemberCardComponent } from '../member-card/member-card.component';
 })
 export class TeamComponent {
   server = inject(MockServerService);
-  members: Member[] = [];
-  tasks: Task[] = [];
+  readonly members = toSignal(this.server.getMembers());
+  private readonly tasks = toSignal(this.server.getTasks(), {
+    initialValue: [],
+  });
+  readonly workload = computed(() => {
+    const hours = new Map<number, number>();
+    for (const task of this.tasks()) {
+      if (task.status !== 'done')
+        hours.set(
+          task.memberId,
+          (hours.get(task.memberId) ?? 0) + task.estimate,
+        );
+    }
+    return hours;
+  });
   name = '';
   role = '';
-  query = '';
-  loading = true;
+  readonly query = signal('');
   saving = false;
   reordering = false;
 
-  constructor() {
-    this.server
-      .getMembers()
-      .pipe(takeUntilDestroyed())
-      .subscribe((members) => {
-        this.members = members;
-        this.loading = false;
-      });
-    this.server
-      .getTasks()
-      .pipe(takeUntilDestroyed())
-      .subscribe((tasks) => (this.tasks = tasks));
-  }
-
-  getMembers(): Member[] {
-    return this.members.filter((member) =>
-      `${member.name} ${member.role}`
-        .toLowerCase()
-        .includes(this.query.trim().toLowerCase()),
+  readonly visibleMembers = computed(() => {
+    const search = this.query().trim().toLowerCase();
+    return (this.members() ?? []).filter((member) =>
+      `${member.name} ${member.role}`.toLowerCase().includes(search),
     );
-  }
+  });
 
   add(): void {
     if (!this.name.trim() || !this.role.trim() || this.saving) return;

@@ -7,7 +7,7 @@
     </h1>
     <p>За каждой хорошей задачей стоят хорошие люди.</p>
   </div>
-  <span class="count-chip">{{ members.length }} участников</span>
+  <span class="count-chip">{{ members()?.length ?? 0 }} участников</span>
 </section>
 <section class="panel quick-create">
   <h2>Кто ещё с нами?</h2>
@@ -47,16 +47,18 @@
     class="button"
     type="button"
     (click)="reverse()"
-    [disabled]="reordering || loading">
+    [disabled]="reordering || !members()">
     ↕ Обратный порядок
   </button>
 </div>
-@if (loading) {
+@if (!members()) {
   <p class="loading" role="status">Знакомимся с командой…</p>
 } @else {
   <div class="members-grid">
-    @for (member of getMembers(); track member.id) {
-      <app-member-card [member]="member" [tasks]="tasks" />
+    @for (member of visibleMembers(); track member.id) {
+      <app-member-card
+        [member]="member"
+        [workload]="workload().get(member.id) ?? 0" />
     } @empty {
       <p class="empty-state">Никого не нашли. Попробуйте другое имя.</p>
     }

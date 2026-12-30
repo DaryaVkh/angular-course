@@ -11,13 +11,10 @@
   <p class="muted">{{ member.role }}</p>
   <div class="workload-label">
     <span>Нагрузка</span>
-    <strong>{{ tasks | workload: member.id }} / {{ member.capacity }} ч</strong>
+    <strong>{{ workload }} / {{ member.capacity }} ч</strong>
   </div>
   <div class="progress-track">
-    <span
-      [style.width.%]="
-        ((tasks | workload: member.id) / member.capacity) * 100
-      "></span>
+    <span [style.width.%]="(workload / member.capacity) * 100"></span>
   </div>
   <button
     class="button full-width"

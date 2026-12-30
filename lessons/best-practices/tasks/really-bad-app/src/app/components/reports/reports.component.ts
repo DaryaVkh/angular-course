@@ -1,13 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  effect,
+  computed,
   inject,
+  linkedSignal,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Member, Task } from '../../models';
+import { map } from 'rxjs';
 import { MockServerService } from '../../services/mock-server.service';
 
 @Component({
@@ -18,82 +19,59 @@ import { MockServerService } from '../../services/mock-server.service';
 })
 export class ReportsComponent {
   server = inject(MockServerService);
-  tasks: Task[] = [];
-  members: Member[] = [];
-  weeks = signal(4);
-  weeklyHours = signal(32);
-  plannedCapacity = signal(128);
-  loading = true;
 
-  constructor() {
-    effect(() => this.plannedCapacity.set(this.weeks() * this.weeklyHours()));
-
-    this.server
-      .getTasks()
-      .pipe(takeUntilDestroyed())
-      .subscribe((tasks) => {
-        this.tasks = tasks;
-        this.loading = false;
-      });
-    this.server
-      .getMembers()
-      .pipe(takeUntilDestroyed())
-      .subscribe((members) => (this.members = members));
+  readonly tasks = toSignal(this.server.getTasks());
+  readonly members = toSignal(this.server.getMembers());
+  readonly weeks = signal(4);
+  private readonly preferredHours = toSignal(
     this.server
       .getPreferences()
-      .pipe(takeUntilDestroyed())
-      .subscribe((preferences) =>
-        this.weeklyHours.set(preferences.weeklyHours),
-      );
-  }
+      .pipe(map((preferences) => preferences.weeklyHours)),
+    { initialValue: 32 },
+  );
+  readonly weeklyHours = linkedSignal(this.preferredHours);
+  readonly plannedCapacity = computed(() => this.weeks() * this.weeklyHours());
 
-  buildRows(): {
-    id: number;
-    name: string;
-    done: number;
-    total: number;
-    hours: number;
-    completion: number;
-  }[] {
-    return this.members
-      .map((member) => {
-        const tasks = this.tasks
-          .filter((task) => task.memberId === member.id)
-          .sort((a, b) => b.estimate - a.estimate);
-        const done = tasks.filter((task) => task.status === 'done').length;
-        return {
-          id: member.id,
-          name: member.name,
-          done,
-          total: tasks.length,
-          hours: tasks.reduce((total, task) => total + task.estimate, 0),
-          completion: tasks.length
-            ? Math.round((done / tasks.length) * 100)
-            : 0,
-        };
-      })
-      .sort((a, b) => b.hours - a.hours);
-  }
-
-  getTotalHours(): number {
-    return this.buildRows().reduce((total, row) => total + row.hours, 0);
-  }
-
-  buildProjects(): {
-    name: string;
-    total: number;
-    done: number;
-    progress: number;
-  }[] {
-    return [...new Set(this.tasks.map((task) => task.project))].map((name) => {
-      const tasks = this.tasks.filter((task) => task.project === name);
-      const done = tasks.filter((task) => task.status === 'done').length;
-      return {
-        name,
-        total: tasks.length,
-        done,
-        progress: Math.round((done / tasks.length) * 100),
+  readonly rows = computed(() => {
+    const rows = new Map(
+      (this.members() ?? []).map(({ id, name }) => [
+        id,
+        { id, name, done: 0, total: 0, hours: 0 },
+      ]),
+    );
+    for (const task of this.tasks() ?? []) {
+      const row = rows.get(task.memberId);
+      if (!row) continue;
+      row.total++;
+      row.hours += task.estimate;
+      if (task.status === 'done') row.done++;
+    }
+    return Array.from(rows.values(), (row) => ({
+      ...row,
+      completion: row.total ? Math.round((row.done / row.total) * 100) : 0,
+    })).sort((a, b) => b.hours - a.hours);
+  });
+  readonly totalHours = computed(() =>
+    this.rows().reduce((total, row) => total + row.hours, 0),
+  );
+  readonly projects = computed(() => {
+    const projects = new Map<
+      string,
+      { name: string; total: number; done: number }
+    >();
+    for (const task of this.tasks() ?? []) {
+      const project = projects.get(task.project) ?? {
+        name: task.project,
+        total: 0,
+        done: 0,
       };
-    });
-  }
+      project.total++;
+      if (task.status === 'done') project.done++;
+      projects.set(task.project, project);
+    }
+    return Array.from(projects.values(), (project) => ({
+      ...project,
+      progress: Math.round((project.done / project.total) * 100),
+    }));
+  });
 }

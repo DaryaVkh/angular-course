@@ -5,19 +5,18 @@ import {
   inject,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Member, Task } from '../../models';
-import { WorkloadPipe } from '../../pipes/workload.pipe';
+import { Member } from '../../models';
 import { MockServerService } from '../../services/mock-server.service';
 
 @Component({
   selector: 'app-member-card',
-  imports: [FormsModule, WorkloadPipe],
+  imports: [FormsModule],
   templateUrl: './member-card.component.html',
   changeDetection: ChangeDetectionStrategy.Default,
 })
 export class MemberCardComponent {
   @Input({ required: true }) member!: Member;
-  @Input() tasks: Task[] = [];
+  @Input({ required: true }) workload!: number;
   server = inject(MockServerService);
   draft: Member | null = null;
   note = '';
