@@ -1,8 +1,37 @@
+import {
+  animate,
+  query,
+  stagger,
+  style,
+  transition,
+  trigger,
+} from '@angular/animations';
 import { Component } from '@angular/core';
 
 @Component({
   imports: [],
   selector: 'app-root',
+  animations: [
+    trigger('fadeIn', [
+      transition(':enter', [
+        style({ opacity: 0 }),
+        animate('600ms ease-out', style({ opacity: 1 })),
+      ]),
+    ]),
+    trigger('listEnter', [
+      transition(':enter', [
+        query('.list-item', [
+          style({ opacity: 0, transform: 'translateY(12px)' }),
+          stagger('120ms', [
+            animate(
+              '400ms ease-out',
+              style({ opacity: 1, transform: 'translateY(0)' }),
+            ),
+          ]),
+        ]),
+      ]),
+    ]),
+  ],
   styles: `
     section {
       @apply flex flex-1 flex-col gap-5;
@@ -21,7 +50,7 @@ import { Component } from '@angular/core';
       <section>
         <div>
           <h3>2008</h3>
-          <p>
+          <p @fadeIn>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Vitae
             mollitia sequi accusantium, distinctio similique laudantium eveniet
             quidem sit placeat possimus tempore dolorum inventore corporis atque
@@ -31,7 +60,7 @@ import { Component } from '@angular/core';
 
         <div>
           <h3>2010</h3>
-          <p>
+          <p @fadeIn>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Vitae
             mollitia sequi accusantium, distinctio similique laudantium eveniet
             quidem sit placeat possimus tempore dolorum inventore corporis atque
@@ -41,7 +70,7 @@ import { Component } from '@angular/core';
 
         <div>
           <h4>2012</h4>
-          <p>
+          <p @fadeIn>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Vitae
             mollitia sequi accusantium, distinctio similique laudantium eveniet
             quidem sit placeat possimus tempore dolorum inventore corporis atque
@@ -50,7 +79,7 @@ import { Component } from '@angular/core';
         </div>
       </section>
 
-      <section>
+      <section @listEnter>
         <div class="list-item">
           <span>Name:</span>
           <span>Samuel</span>
